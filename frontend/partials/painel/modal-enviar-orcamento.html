@@ -1,0 +1,48 @@
+<dialog class="modal-enviar-orcamento" aria-labelledby="modal-enviar-orcamento-titulo" data-modal-enviar-orcamento>
+  <div class="modal-enviar-orcamento__estrutura">
+    <header class="modal-enviar-orcamento__cabecalho">
+      <div class="modal-enviar-orcamento__identificacao">
+        <h2 class="modal-enviar-orcamento__titulo" id="modal-enviar-orcamento-titulo">Enviar orçamento ao cliente</h2>
+        <p class="modal-enviar-orcamento__descricao" data-modal-descricao>Você está enviando o orçamento do pedido nº 1042 para Maria da Silva.</p>
+      </div>
+      <button class="modal-enviar-orcamento__fechar" type="button" aria-label="Fechar envio de orçamento" data-modal-fechar>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </header>
+
+    <section class="modal-enviar-orcamento__resumo" aria-label="Resumo do orçamento">
+      <div class="modal-enviar-orcamento__linha">
+        <span data-modal-descricao-base>Valor base (bolo 2 kg)</span>
+        <strong data-modal-valor-base>R$ 90,00</strong>
+      </div>
+      <div class="modal-enviar-orcamento__adicionais" data-modal-adicionais>
+        <div class="modal-enviar-orcamento__linha">
+          <span>Decoração do tema Unicórnio</span>
+          <strong>R$ 40,00</strong>
+        </div>
+      </div>
+      <div class="modal-enviar-orcamento__total">
+        <span>Total</span>
+        <strong data-modal-total>R$ 130,00</strong>
+      </div>
+    </section>
+
+    <p class="aviso aviso--atencao modal-enviar-orcamento__aviso">O pedido só entra em produção quando o cliente confirmar o orçamento.</p>
+
+    <section class="modal-enviar-orcamento__mensagem-secao" aria-labelledby="modal-enviar-orcamento-mensagem">
+      <div class="modal-enviar-orcamento__mensagem-cabecalho">
+        <label class="campo__rotulo" id="modal-enviar-orcamento-mensagem" for="modal-enviar-orcamento-texto">Mensagem ao cliente</label>
+        <button class="modal-enviar-orcamento__redefinir" type="button" aria-label="Redefinir mensagem" title="Redefinir mensagem" data-modal-redefinir>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4M4 4v4h4M4 13a8 8 0 0 0 14.9 4M20 20v-4h-4"></path></svg>
+        </button>
+      </div>
+      <textarea class="campo__input campo__area modal-enviar-orcamento__mensagem" id="modal-enviar-orcamento-texto" maxlength="500" data-modal-mensagem></textarea>
+      <p class="modal-enviar-orcamento__contador" aria-live="polite"><span data-modal-contador>0</span>/500</p>
+    </section>
+
+    <footer class="modal-enviar-orcamento__acoes">
+      <button class="botao botao--contorno modal-enviar-orcamento__voltar" type="button" data-modal-voltar>Voltar</button>
+      <button class="botao botao--primario modal-enviar-orcamento__aprovar" type="button">Aprovar e abrir WhatsApp</button>
+    </footer>
+  </div>
+</dialog>

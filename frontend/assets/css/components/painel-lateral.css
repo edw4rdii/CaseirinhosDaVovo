@@ -414,19 +414,6 @@
   text-align: right;
 }
 
-.painel-lateral__mensagem {
-  width: 100%;
-  min-height: 92px;
-  padding: 10px;
-  resize: vertical;
-  border: var(--borda-fina) solid var(--cor-borda-campo);
-  border-radius: var(--raio-pequeno);
-  background-color: var(--cor-creme);
-  color: var(--cor-texto);
-  font-size: 11px;
-  line-height: 16px;
-}
-
 .painel-lateral__acoes {
   display: grid;
   grid-template-columns: minmax(110px, 0.8fr) minmax(0, 2fr);

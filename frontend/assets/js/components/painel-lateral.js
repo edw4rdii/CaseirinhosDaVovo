@@ -81,7 +81,7 @@ function montarMensagem(pedido, detalhes, valorBase, adicionais, total) {
   return `Olá, ${primeiroNome}! Recebemos sua encomenda de ${detalhes.descricaoMensagem} para ${dia}/${mes} às ${horario}. O orçamento ficou em ${formatarMoeda(total)} (${composicao}). Para confirmar, é só responder esta mensagem.`;
 }
 
-export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
+export function ligarPainelLateral({ pedidos, detalhesDemonstrativos, aoSolicitarOrcamento }) {
   const listaPedidos = selecionar('[data-pedidos-lista]');
   const painel = selecionar('[data-painel-lateral]');
   if (!listaPedidos || !painel) return;
@@ -92,7 +92,6 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
   const contadorNotas = selecionar('[data-contador-notas]', painel);
   const valorBaseElemento = selecionar('[data-valor-base]', painel);
   const totalElemento = selecionar('[data-total-orcamento]', painel);
-  const mensagem = selecionar('[data-mensagem-whatsapp]', painel);
   const status = selecionar('[data-detalhe-status]', painel);
   let overflowAnterior;
   let pedidoAtivo;
@@ -102,17 +101,27 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
     contadorNotas.textContent = `${notas.value.length}/300`;
   }
 
-  function atualizarOrcamento() {
+  function calcularOrcamento() {
     const adicionais = obterAdicionais(listaAdicionais);
     const adicionaisTotal = adicionais.reduce((soma, adicional) => soma + adicional.valor, 0);
     const valorBase = detalhesAtivos.valorBase;
     const total = (valorBase ?? 0) + adicionaisTotal;
+    return {
+      adicionais,
+      adicionaisTotal,
+      valorBase,
+      total,
+      totalDefinido: valorBase != null || adicionaisTotal > 0,
+    };
+  }
+
+  function atualizarOrcamento() {
+    const { adicionaisTotal, valorBase, total } = calcularOrcamento();
 
     valorBaseElemento.textContent = valorBase == null ? 'A definir' : formatarMoeda(valorBase);
     totalElemento.textContent = valorBase == null && adicionaisTotal === 0
       ? 'A definir'
       : formatarMoeda(total);
-    mensagem.value = montarMensagem(pedidoAtivo, detalhesAtivos, valorBase, adicionais, total);
   }
 
   function preencherPainel(pedido) {
@@ -151,6 +160,49 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
     atualizarOrcamento();
   }
 
+  function solicitarOrcamento() {
+    if (!aoSolicitarOrcamento || !pedidoAtivo) return;
+
+    const orcamento = calcularOrcamento();
+    const tamanho = detalhesAtivos.campos.tamanho;
+    const produtoBase = pedidoAtivo.tipo.toLocaleLowerCase('pt-BR');
+    const descricaoBase = tamanho && tamanho !== 'Não informado'
+      ? `Valor base (${produtoBase} ${tamanho})`
+      : `Valor base (${produtoBase})`;
+    const mensagemGerada = montarMensagem(
+      pedidoAtivo,
+      detalhesAtivos,
+      orcamento.valorBase,
+      orcamento.adicionais,
+      orcamento.total,
+    );
+    const dados = {
+      pedido: { ...pedidoAtivo },
+      orcamento: {
+        descricaoBase,
+        valorBase: orcamento.valorBase,
+        adicionais: orcamento.adicionais
+          .filter((adicional) => adicional.descricao || adicional.valor > 0)
+          .map((adicional) => ({
+            descricao: adicional.descricao || 'Adicional',
+            valor: adicional.valor,
+          })),
+        total: orcamento.total,
+        totalDefinido: orcamento.totalDefinido,
+      },
+      mensagem: mensagemGerada,
+    };
+
+    painel.addEventListener('close', () => aoSolicitarOrcamento(dados), { once: true });
+    painel.close();
+  }
+
+  function reabrir() {
+    if (!pedidoAtivo || painel.open) return;
+    painel.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  }
+
   delegar(listaPedidos, 'click', '[data-pedido-detalhes]', (_evento, botao) => {
     const pedido = pedidos.find((item) => item.numero === botao.dataset.pedidoDetalhes);
     if (!pedido) throw new Error(`Pedido demonstrativo não encontrado: ${botao.dataset.pedidoDetalhes}`);
@@ -163,6 +215,11 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
   ouvir(painel, 'click', (evento) => {
     if (evento.target === painel || evento.target.closest('[data-painel-fechar]')) {
       painel.close();
+      return;
+    }
+
+    if (evento.target.closest('[data-painel-aprovar]')) {
+      solicitarOrcamento();
       return;
     }
 
@@ -188,4 +245,6 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
       painel.close();
     }
   });
+
+  return { reabrir };
 }

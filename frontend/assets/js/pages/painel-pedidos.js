@@ -5,14 +5,20 @@ import { selecionar, criarElemento } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarAbas } from '../components/abas.js';
 import { ligarPainelLateral } from '../components/painel-lateral.js';
+import { ligarModalEnviarOrcamento } from '../components/modal.js';
 
 export async function iniciarPainelPedidos() {
   await montarParciais();
   ligarAbas(selecionar('[data-abas]'));
   ligarLista();
-  ligarPainelLateral({
+  let painelLateral;
+  const modalOrcamento = ligarModalEnviarOrcamento({
+    aoVoltar: () => painelLateral.reabrir(),
+  });
+  painelLateral = ligarPainelLateral({
     pedidos: PEDIDOS_PENDENTES,
     detalhesDemonstrativos: DETALHES_PEDIDOS_DEMONSTRATIVOS,
+    aoSolicitarOrcamento: modalOrcamento.abrir,
   });
 }
 

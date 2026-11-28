@@ -1,0 +1,207 @@
+.modal-enviar-orcamento {
+  width: min(560px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--raio-medio);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 12px 36px rgba(45, 31, 22, 0.22);
+}
+
+.modal-enviar-orcamento::backdrop {
+  background-color: rgba(45, 31, 22, 0.52);
+}
+
+.modal-enviar-orcamento__estrutura {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  padding: var(--espaco-8);
+}
+
+.modal-enviar-orcamento__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.modal-enviar-orcamento__identificacao {
+  min-width: 0;
+}
+
+.modal-enviar-orcamento__titulo {
+  color: var(--cor-marrom);
+  font-size: 18px;
+  font-weight: var(--fonte-peso-bold);
+  line-height: 24px;
+}
+
+.modal-enviar-orcamento__descricao {
+  margin-top: var(--espaco-2);
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.modal-enviar-orcamento__fechar {
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px 0 0;
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto-secundario);
+}
+
+.modal-enviar-orcamento__fechar:hover {
+  background-color: var(--cor-creme);
+  color: var(--cor-marrom);
+}
+
+.modal-enviar-orcamento__fechar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.modal-enviar-orcamento__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-creme);
+  color: var(--cor-texto);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.modal-enviar-orcamento__linha,
+.modal-enviar-orcamento__total {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.modal-enviar-orcamento__linha strong {
+  flex-shrink: 0;
+  font-weight: var(--fonte-peso-semibold);
+  white-space: nowrap;
+}
+
+.modal-enviar-orcamento__total {
+  align-items: center;
+  margin-top: var(--espaco-1);
+  color: var(--cor-marrom);
+}
+
+.modal-enviar-orcamento__total strong {
+  font-size: 18px;
+  font-weight: var(--fonte-peso-bold);
+  white-space: nowrap;
+}
+
+.modal-enviar-orcamento__aviso {
+  max-width: min(100%, 480px);
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.modal-enviar-orcamento__aviso::before {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.modal-enviar-orcamento__mensagem-secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.modal-enviar-orcamento__mensagem-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.modal-enviar-orcamento__redefinir {
+  display: inline-flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-marrom);
+}
+
+.modal-enviar-orcamento__redefinir:hover {
+  background-color: var(--cor-creme);
+}
+
+.modal-enviar-orcamento__redefinir:focus-visible {
+  outline: none;
+  box-shadow: var(--sombra-foco);
+}
+
+.modal-enviar-orcamento__redefinir svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.modal-enviar-orcamento__mensagem {
+  height: 144px;
+  min-height: 144px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.modal-enviar-orcamento__contador {
+  color: var(--cor-texto-secundario);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: right;
+}
+
+.modal-enviar-orcamento__acoes {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.9fr) minmax(0, 1.8fr);
+  gap: var(--espaco-3);
+}
+
+.modal-enviar-orcamento__acoes .botao {
+  min-height: 44px;
+  padding-inline: var(--espaco-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.modal-enviar-orcamento__acoes .modal-enviar-orcamento__voltar {
+  border-width: 1.5px;
+}
+
+.modal-enviar-orcamento__acoes .modal-enviar-orcamento__aprovar {
+  width: 100%;
+}
