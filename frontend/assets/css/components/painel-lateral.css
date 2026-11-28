@@ -1,0 +1,459 @@
+.painel-lateral {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(34vw, 660px);
+  min-width: 400px;
+  max-width: 100vw;
+  max-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: -12px 0 32px rgba(45, 31, 22, 0.18);
+}
+
+.painel-lateral::backdrop {
+  background-color: rgba(45, 31, 22, 0.52);
+}
+
+.painel-lateral__estrutura {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.painel-lateral__cabecalho {
+  padding: 20px 24px 14px;
+  border-bottom: var(--borda-fina) solid var(--cor-borda-suave);
+  background-color: var(--cor-superficie);
+}
+
+.painel-lateral__linha-titulo,
+.painel-lateral__metadados,
+.painel-lateral__cliente-info,
+.painel-lateral__valor-base,
+.painel-lateral__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.painel-lateral__identificacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.painel-lateral__titulo {
+  color: var(--cor-marrom);
+  font-size: 18px;
+  font-weight: var(--fonte-peso-bold);
+  line-height: 24px;
+}
+
+.painel-lateral__cabecalho .etiqueta-status,
+.painel-lateral__cabecalho .etiqueta-tipo {
+  padding: 3px 8px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.painel-lateral__cabecalho .etiqueta-status::before {
+  width: 6px;
+  height: 6px;
+}
+
+.painel-lateral__fechar {
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto-secundario);
+}
+
+.painel-lateral__fechar:hover {
+  background-color: var(--cor-creme);
+  color: var(--cor-marrom);
+}
+
+.painel-lateral__fechar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.painel-lateral__metadados {
+  margin-top: var(--espaco-2);
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.painel-lateral__imprimir {
+  color: var(--cor-laranja-escuro);
+  font-weight: var(--fonte-peso-semibold);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.painel-lateral__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-height: 0;
+  padding: 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.painel-lateral__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.painel-lateral__titulo-secao {
+  color: var(--cor-marrom);
+  font-size: 16px;
+  font-weight: var(--fonte-peso-bold);
+  line-height: 22px;
+}
+
+.painel-lateral__cliente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: 12px 14px;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-creme);
+}
+
+.painel-lateral__rotulo {
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.painel-lateral__cliente-info {
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.painel-lateral__cliente-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.painel-lateral__cliente-dados strong {
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.painel-lateral__cliente-dados span {
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+}
+
+.painel-lateral__whatsapp {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--cor-acao);
+  font-size: 11px;
+  font-weight: var(--fonte-peso-semibold);
+  white-space: nowrap;
+}
+
+.painel-lateral__whatsapp svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.painel-lateral__detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.painel-lateral__detalhe {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(0, 1.25fr);
+  gap: var(--espaco-2);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.painel-lateral__detalhe dt {
+  color: var(--cor-texto-secundario);
+}
+
+.painel-lateral__detalhe dd {
+  font-weight: var(--fonte-peso-semibold);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.painel-lateral__descricao {
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.painel-lateral__arquivo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 10px 12px;
+  border: var(--borda-fina) solid var(--cor-borda-campo);
+  border-radius: var(--raio-pequeno);
+}
+
+.painel-lateral__arquivo-icone {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-creme);
+  color: var(--cor-caramelo);
+}
+
+.painel-lateral__arquivo-icone svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.painel-lateral__arquivo-dados {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.painel-lateral__arquivo-dados strong {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: var(--fonte-peso-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.painel-lateral__arquivo-dados span {
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+}
+
+.painel-lateral__remover-arquivo {
+  color: var(--cor-erro);
+  font-size: 11px;
+  text-decoration: underline;
+}
+
+.painel-lateral__aviso {
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.painel-lateral__aviso::before {
+  content: '!';
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.painel-lateral__valor-base {
+  align-items: flex-start;
+  padding-bottom: var(--espaco-2);
+}
+
+.painel-lateral__valor-base strong {
+  color: var(--cor-marrom);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.painel-lateral__adicionais-titulos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 28px;
+  gap: var(--espaco-2);
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+}
+
+.painel-lateral__adicionais-titulos span:nth-child(2) {
+  text-align: left;
+}
+
+.painel-lateral__adicionais-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.painel-lateral__adicional {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 28px;
+  gap: var(--espaco-2);
+}
+
+.painel-lateral__adicional .campo__input {
+  min-width: 0;
+  height: 36px;
+  padding-inline: 9px;
+  font-size: 12px;
+}
+
+.painel-lateral__valor-adicional {
+  position: relative;
+}
+
+.painel-lateral__valor-adicional span {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  z-index: 1;
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+  transform: translateY(-50%);
+}
+
+.painel-lateral__adicional .painel-lateral__valor-adicional input {
+  padding-left: 29px;
+  text-align: right;
+}
+
+.painel-lateral__remover-adicional {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 36px;
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto-secundario);
+}
+
+.painel-lateral__remover-adicional:hover {
+  background-color: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+}
+
+.painel-lateral__remover-adicional svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.painel-lateral__adicionar {
+  align-self: flex-start;
+  padding: 0;
+  color: var(--cor-marrom);
+  font-size: 12px;
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.painel-lateral__total {
+  padding: 10px 12px;
+  background-color: var(--cor-creme);
+  color: var(--cor-marrom);
+  font-size: 12px;
+}
+
+.painel-lateral__total strong {
+  font-size: 18px;
+  font-weight: var(--fonte-peso-bold);
+  white-space: nowrap;
+}
+
+.painel-lateral__nota-orcamento {
+  color: var(--cor-texto-secundario);
+  font-size: 10px;
+  line-height: 15px;
+}
+
+.painel-lateral__campo-notas {
+  width: 100%;
+  min-height: 74px;
+  resize: vertical;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.painel-lateral__contador-notas {
+  color: var(--cor-texto-secundario);
+  font-size: 10px;
+  text-align: right;
+}
+
+.painel-lateral__mensagem {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px;
+  resize: vertical;
+  border: var(--borda-fina) solid var(--cor-borda-campo);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-creme);
+  color: var(--cor-texto);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.painel-lateral__acoes {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 2fr);
+  gap: var(--espaco-3);
+  padding: 14px 24px;
+  border-top: var(--borda-fina) solid var(--cor-borda-suave);
+  background-color: var(--cor-superficie);
+}
+
+.painel-lateral__recusar {
+  background-color: var(--cor-superficie);
+  border: 1.5px solid var(--cor-erro);
+  color: var(--cor-erro);
+}
+
+.painel-lateral__recusar:hover {
+  background-color: var(--cor-erro-fundo);
+}
+
+.painel-lateral__aprovar {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--espaco-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.painel-lateral [hidden] {
+  display: none !important;
+}

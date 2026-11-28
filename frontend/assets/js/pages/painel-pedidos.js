@@ -1,13 +1,19 @@
 import { PEDIDOS_PENDENTES } from '../../../data/mocks/pedidos.js';
+import { DETALHES_PEDIDOS_DEMONSTRATIVOS } from '../../../data/mocks/detalhes-pedidos.js';
 import { montarParciais } from '../core/partials.js';
 import { selecionar, criarElemento } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarAbas } from '../components/abas.js';
+import { ligarPainelLateral } from '../components/painel-lateral.js';
 
 export async function iniciarPainelPedidos() {
   await montarParciais();
   ligarAbas(selecionar('[data-abas]'));
   ligarLista();
+  ligarPainelLateral({
+    pedidos: PEDIDOS_PENDENTES,
+    detalhesDemonstrativos: DETALHES_PEDIDOS_DEMONSTRATIVOS,
+  });
 }
 
 function normalizar(texto) {

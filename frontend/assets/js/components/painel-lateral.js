@@ -1,0 +1,191 @@
+import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
+import { delegar, ouvir } from '../core/eventos.js';
+
+const formatadorMoeda = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+});
+
+function formatarMoeda(valor) {
+  return formatadorMoeda.format(valor);
+}
+
+function lerValorMonetario(valor) {
+  const normalizado = valor.trim().replace(/[^\d,.-]/g, '');
+  const decimal = normalizado.includes(',')
+    ? normalizado.replace(/\./g, '').replace(',', '.')
+    : normalizado;
+  const resultado = Number(decimal);
+  return Number.isFinite(resultado) && resultado >= 0 ? resultado : 0;
+}
+
+function obterDetalhes(pedido, detalhesDemonstrativos) {
+  const demonstrativo = detalhesDemonstrativos[pedido.numero];
+  if (demonstrativo) return demonstrativo;
+
+  return {
+    recebidoEm: 'Não informado',
+    campos: {
+      tamanho: 'Não informado',
+      sabor: 'Não informado',
+      recheio: 'Não informado',
+      tema: 'Não informado',
+      mensagem: 'Não informada',
+      alergias: 'Não informado',
+      entrega: `${pedido.entrega} às ${pedido.horario}`,
+      recebimento: 'Não informado',
+    },
+    descricaoCliente: pedido.resumo,
+    arquivo: null,
+    avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
+    valorBase: null,
+    descricaoBase: 'Valor base não informado',
+    adicionais: [],
+    descricaoMensagem: `${pedido.tipo.toLocaleLowerCase('pt-BR')} (${pedido.resumo})`,
+  };
+}
+
+function criarLinhaAdicional(modelo, adicional = {}) {
+  const linha = modelo.content.firstElementChild.cloneNode(true);
+  linha.querySelector('[data-adicional-descricao]').value = adicional.descricao ?? '';
+  linha.querySelector('[data-adicional-valor]').value = adicional.valor == null
+    ? '0,00'
+    : Number(adicional.valor).toFixed(2).replace('.', ',');
+  return linha;
+}
+
+function obterAdicionais(lista) {
+  return selecionarTodos('[data-adicional-linha]', lista).map((linha) => ({
+    descricao: selecionar('[data-adicional-descricao]', linha).value.trim(),
+    valor: lerValorMonetario(selecionar('[data-adicional-valor]', linha).value),
+  }));
+}
+
+function montarMensagem(pedido, detalhes, valorBase, adicionais, total) {
+  const primeiroNome = pedido.cliente.trim().split(/\s+/)[0];
+  const [dia, mes] = pedido.entrega.split('/');
+  const horario = pedido.horario.replace(':00', 'h');
+
+  if (valorBase == null) {
+    return `Olá, ${primeiroNome}! Recebemos sua encomenda de ${detalhes.descricaoMensagem} para ${dia}/${mes} às ${horario}. O orçamento será informado após a avaliação. Para confirmar, é só responder esta mensagem.`;
+  }
+
+  const resumoAdicionais = adicionais
+    .filter((adicional) => adicional.descricao || adicional.valor > 0)
+    .map((adicional) => `${adicional.descricao || 'Adicional'} ${formatarMoeda(adicional.valor)}`);
+  const composicao = [
+    `base ${formatarMoeda(valorBase)}`,
+    ...resumoAdicionais,
+  ].join(' + ');
+
+  return `Olá, ${primeiroNome}! Recebemos sua encomenda de ${detalhes.descricaoMensagem} para ${dia}/${mes} às ${horario}. O orçamento ficou em ${formatarMoeda(total)} (${composicao}). Para confirmar, é só responder esta mensagem.`;
+}
+
+export function ligarPainelLateral({ pedidos, detalhesDemonstrativos }) {
+  const listaPedidos = selecionar('[data-pedidos-lista]');
+  const painel = selecionar('[data-painel-lateral]');
+  if (!listaPedidos || !painel) return;
+
+  const modeloAdicional = selecionar('[data-adicional-modelo]', painel);
+  const listaAdicionais = selecionar('[data-adicionais-lista]', painel);
+  const notas = selecionar('[data-notas-internas]', painel);
+  const contadorNotas = selecionar('[data-contador-notas]', painel);
+  const valorBaseElemento = selecionar('[data-valor-base]', painel);
+  const totalElemento = selecionar('[data-total-orcamento]', painel);
+  const mensagem = selecionar('[data-mensagem-whatsapp]', painel);
+  const status = selecionar('[data-detalhe-status]', painel);
+  let overflowAnterior;
+  let pedidoAtivo;
+  let detalhesAtivos;
+
+  function atualizarContadorNotas() {
+    contadorNotas.textContent = `${notas.value.length}/300`;
+  }
+
+  function atualizarOrcamento() {
+    const adicionais = obterAdicionais(listaAdicionais);
+    const adicionaisTotal = adicionais.reduce((soma, adicional) => soma + adicional.valor, 0);
+    const valorBase = detalhesAtivos.valorBase;
+    const total = (valorBase ?? 0) + adicionaisTotal;
+
+    valorBaseElemento.textContent = valorBase == null ? 'A definir' : formatarMoeda(valorBase);
+    totalElemento.textContent = valorBase == null && adicionaisTotal === 0
+      ? 'A definir'
+      : formatarMoeda(total);
+    mensagem.value = montarMensagem(pedidoAtivo, detalhesAtivos, valorBase, adicionais, total);
+  }
+
+  function preencherPainel(pedido) {
+    pedidoAtivo = pedido;
+    detalhesAtivos = obterDetalhes(pedido, detalhesDemonstrativos);
+    selecionar('[data-painel-conteudo]', painel).scrollTop = 0;
+    selecionar('[data-detalhe-numero]', painel).textContent = pedido.numero;
+    status.textContent = pedido.status ?? 'Pendente de aprovação';
+    selecionar('[data-detalhe-tipo]', painel).textContent = pedido.tipo;
+    selecionar('[data-detalhe-recebido]', painel).textContent = detalhesAtivos.recebidoEm;
+    selecionar('[data-detalhe-cliente]', painel).textContent = pedido.cliente;
+    selecionar('[data-detalhe-telefone]', painel).textContent = pedido.telefone;
+    selecionarTodos('[data-detalhe-campo]', painel).forEach((campo) => {
+      campo.textContent = detalhesAtivos.campos[campo.dataset.detalheCampo] ?? 'Não informado';
+    });
+    selecionar('[data-descricao-cliente]', painel).textContent = detalhesAtivos.descricaoCliente;
+    selecionar('[data-aviso-capacidade]', painel).textContent = detalhesAtivos.avisoCapacidade;
+    selecionar('[data-descricao-base]', painel).textContent = detalhesAtivos.descricaoBase;
+
+    const arquivo = selecionar('[data-arquivo-referencia]', painel);
+    const nomeArquivo = selecionar('[data-nome-arquivo]', painel);
+    const tamanhoArquivo = selecionar('[data-tamanho-arquivo]', painel);
+    const removerArquivo = selecionar('[data-remover-arquivo]', painel);
+    arquivo.hidden = !detalhesAtivos.arquivo;
+    if (detalhesAtivos.arquivo) {
+      nomeArquivo.textContent = detalhesAtivos.arquivo.nome;
+      tamanhoArquivo.textContent = detalhesAtivos.arquivo.tamanho;
+    }
+    removerArquivo.hidden = !detalhesAtivos.arquivo;
+
+    listaAdicionais.replaceChildren(
+      ...detalhesAtivos.adicionais.map((adicional) => criarLinhaAdicional(modeloAdicional, adicional)),
+    );
+    notas.value = '';
+    atualizarContadorNotas();
+    atualizarOrcamento();
+  }
+
+  delegar(listaPedidos, 'click', '[data-pedido-detalhes]', (_evento, botao) => {
+    const pedido = pedidos.find((item) => item.numero === botao.dataset.pedidoDetalhes);
+    if (!pedido) throw new Error(`Pedido demonstrativo não encontrado: ${botao.dataset.pedidoDetalhes}`);
+    preencherPainel(pedido);
+    painel.showModal();
+    overflowAnterior = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+  });
+
+  ouvir(painel, 'click', (evento) => {
+    if (evento.target === painel || evento.target.closest('[data-painel-fechar]')) {
+      painel.close();
+      return;
+    }
+
+    if (evento.target.closest('[data-acao-visual]')) evento.preventDefault();
+    if (evento.target.closest('[data-adicional-adicionar]')) {
+      listaAdicionais.append(criarLinhaAdicional(modeloAdicional));
+      atualizarOrcamento();
+    }
+    if (evento.target.closest('[data-remover-adicional]')) {
+      evento.target.closest('[data-adicional-linha]').remove();
+      atualizarOrcamento();
+    }
+  });
+
+  ouvir(listaAdicionais, 'input', atualizarOrcamento);
+  ouvir(notas, 'input', atualizarContadorNotas);
+  ouvir(painel, 'close', () => {
+    document.documentElement.style.overflow = overflowAnterior ?? '';
+  });
+  ouvir(document, 'keydown', (evento) => {
+    if (evento.key === 'Escape' && painel.open) {
+      evento.preventDefault();
+      painel.close();
+    }
+  });
+}
