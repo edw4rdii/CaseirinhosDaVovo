@@ -1,0 +1,11 @@
+.etiqueta-tipo {
+  display: inline-flex;
+  padding: 3px 10px;
+  background-color: var(--cor-creme);
+  border: var(--borda-fina) solid var(--cor-caramelo);
+  border-radius: var(--raio-pilula);
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-pequeno);
+  line-height: 18px;
+  white-space: nowrap;
+}

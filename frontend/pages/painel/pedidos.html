@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel da loja | Pedidos</title>
+    <link rel="stylesheet" href="../../assets/css/base/tokens.css" />
+    <link rel="stylesheet" href="../../assets/css/base/reset.css" />
+    <link rel="stylesheet" href="../../assets/css/base/typography.css" />
+    <link rel="stylesheet" href="../../assets/css/base/layout.css" />
+    <link rel="stylesheet" href="../../assets/css/base/utilities.css" />
+    <link rel="stylesheet" href="../../assets/css/base/responsive.css" />
+    <link rel="stylesheet" href="../../assets/css/components/botao.css" />
+    <link rel="stylesheet" href="../../assets/css/components/cabecalho.css" />
+    <link rel="stylesheet" href="../../assets/css/components/rodape.css" />
+    <link rel="stylesheet" href="../../assets/css/components/campo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/link.css" />
+    <link rel="stylesheet" href="../../assets/css/components/aviso.css" />
+    <link rel="stylesheet" href="../../assets/css/components/abas.css" />
+    <link rel="stylesheet" href="../../assets/css/components/cartao-resumo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/etiqueta-status.css" />
+    <link rel="stylesheet" href="../../assets/css/components/etiqueta-tipo.css" />
+    <link rel="stylesheet" href="../../assets/css/pages/painel-pedidos.css" />
+    <script type="module" src="../../assets/js/pages/painel-pedidos.js"></script>
+  </head>
+  <body class="pagina-painel-pedidos" data-raiz="../../">
+    <div data-parcial="header-painel"></div>
+
+    <main id="conteudo" class="painel-pedidos container">
+      <section class="painel-pedidos__introducao" aria-labelledby="pedidos-titulo">
+        <div class="painel-pedidos__titulo">
+          <h1 class="titulo-pagina" id="pedidos-titulo">Pedidos</h1>
+          <p class="painel-pedidos__subtitulo">Acompanhe as encomendas, envie orçamentos e confirme a produção.</p>
+        </div>
+        <div class="painel-pedidos__acoes">
+          <button class="botao botao--contorno painel-pedidos__botao" type="button">Calendário de entregas</button>
+          <button class="botao botao--contorno painel-pedidos__botao" type="button">Imprimir comandas</button>
+        </div>
+      </section>
+
+      <p class="aviso aviso--atencao">Há 1 pedido com entrega em até 3 dias. Responda primeiro o pedido #1044.</p>
+
+      <section class="painel-pedidos__indicadores" aria-label="Resumo dos pedidos">
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Pendentes de aprovação</h2>
+          <p class="cartao-resumo__valor">3</p>
+          <p class="cartao-resumo__detalhe">1 com entrega em até 3 dias</p>
+        </article>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Aguardando cliente</h2>
+          <p class="cartao-resumo__valor">2</p>
+          <p class="cartao-resumo__detalhe">Orçamentos enviados</p>
+        </article>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Em produção</h2>
+          <p class="cartao-resumo__valor">4</p>
+          <p class="cartao-resumo__detalhe">2 para amanhã</p>
+        </article>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Entregas em 7 dias</h2>
+          <p class="cartao-resumo__valor">6</p>
+          <p class="cartao-resumo__detalhe">Confira o calendário</p>
+        </article>
+      </section>
+
+      <section class="painel-pedidos__lista" id="pedidos" aria-label="Lista de pedidos">
+        <div class="painel-pedidos__barra">
+          <div class="abas" role="group" aria-label="Selecionar situação" data-abas>
+            <button class="aba" type="button" aria-pressed="true" data-aba>Pendentes <span class="aba__contador">3</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba>Aguardando cliente <span class="aba__contador">2</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba>Em produção <span class="aba__contador">4</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba>Concluídos <span class="aba__contador">18</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba>Recusados <span class="aba__contador">2</span></button>
+          </div>
+
+          <div class="painel-pedidos__filtros">
+            <label class="sr-only" for="pedidos-busca">Buscar pedido por cliente ou número</label>
+            <input class="campo__input campo__input--compacto painel-pedidos__busca" id="pedidos-busca" type="search" placeholder="Buscar por cliente ou nº" data-pedidos-busca />
+            <label class="sr-only" for="pedidos-tipo">Filtrar por tipo</label>
+            <select class="campo__input campo__input--compacto campo__input--select painel-pedidos__tipo" id="pedidos-tipo" data-pedidos-tipo>
+              <option value="">Todos os tipos</option>
+              <option value="Cento de doces">Cento de doces</option>
+              <option value="Lembrancinha">Lembrancinha</option>
+              <option value="Bolo">Bolo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="painel-pedidos__tabela-rolagem">
+          <table class="painel-pedidos__tabela">
+            <caption class="sr-only">Pedidos pendentes de aprovação</caption>
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Resumo do pedido</th>
+                <th scope="col">Entrega</th>
+                <th scope="col">Situação</th>
+                <th scope="col"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody data-pedidos-lista></tbody>
+          </table>
+        </div>
+
+        <div class="painel-pedidos__paginacao">
+          <p class="painel-pedidos__contagem" data-pedidos-contagem>Mostrando 1–3 de 3 pedidos</p>
+          <div class="painel-pedidos__paginas">
+            <button class="painel-pedidos__pagina" type="button" aria-label="Página anterior" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
+            </button>
+            <button class="painel-pedidos__pagina" type="button" aria-label="Próxima página" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"></path></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-parcial="footer-auth"></div>
+  </body>
+</html>

@@ -9,8 +9,8 @@
 
   /* Cores — texto */
   --cor-texto: #2D1F16;
-  --cor-texto-secundario: #6E6258;
-  --cor-texto-placeholder: #8A8A8A;
+  --cor-texto-secundario: #616161;
+  --cor-texto-placeholder: #767676;
   --cor-texto-desabilitado: #A3A3A3;
   --cor-texto-sobre-destaque: #3E2412;
   --cor-branco: #FFFFFF;
@@ -27,7 +27,7 @@
   --cor-acao-pressionado: #124B50;
 
   /* Cores — destaque e feedback */
-  --cor-desconto: #EC8741;
+  --cor-desconto: #FC761B;
   --cor-erro: #C62828;
   --cor-erro-fundo: #FDECEA;
   --cor-sucesso: #2B8419;
@@ -37,6 +37,8 @@
   --cor-aviso-texto: #7A3A12;
   --cor-info-fundo: #DDF0F1;
   --cor-info-texto: #124B50;
+  --cor-neutro-fundo: #EFE8E0;
+  --cor-neutro-texto: #4A3A2E;
 
   /* Tipografia */
   --fonte-principal: 'Montserrat', Arial, sans-serif;
