@@ -29,6 +29,8 @@
   /* Cores — destaque e feedback */
   --cor-desconto: #FC761B;
   --cor-erro: #C62828;
+  --cor-erro-hover: #B71C1C;
+  --cor-erro-pressionado: #8E0000;
   --cor-erro-fundo: #FDECEA;
   --cor-sucesso: #2B8419;
   --cor-sucesso-texto: #1B550F;

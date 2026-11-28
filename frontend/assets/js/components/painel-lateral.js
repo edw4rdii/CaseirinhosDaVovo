@@ -81,7 +81,12 @@ function montarMensagem(pedido, detalhes, valorBase, adicionais, total) {
   return `Olá, ${primeiroNome}! Recebemos sua encomenda de ${detalhes.descricaoMensagem} para ${dia}/${mes} às ${horario}. O orçamento ficou em ${formatarMoeda(total)} (${composicao}). Para confirmar, é só responder esta mensagem.`;
 }
 
-export function ligarPainelLateral({ pedidos, detalhesDemonstrativos, aoSolicitarOrcamento }) {
+export function ligarPainelLateral({
+  pedidos,
+  detalhesDemonstrativos,
+  aoSolicitarOrcamento,
+  aoSolicitarRecusa,
+}) {
   const listaPedidos = selecionar('[data-pedidos-lista]');
   const painel = selecionar('[data-painel-lateral]');
   if (!listaPedidos || !painel) return;
@@ -197,6 +202,14 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos, aoSolicita
     painel.close();
   }
 
+  function solicitarRecusa() {
+    if (!aoSolicitarRecusa || !pedidoAtivo) return;
+
+    const dados = { pedido: { ...pedidoAtivo } };
+    painel.addEventListener('close', () => aoSolicitarRecusa(dados), { once: true });
+    painel.close();
+  }
+
   function reabrir() {
     if (!pedidoAtivo || painel.open) return;
     painel.showModal();
@@ -220,6 +233,11 @@ export function ligarPainelLateral({ pedidos, detalhesDemonstrativos, aoSolicita
 
     if (evento.target.closest('[data-painel-aprovar]')) {
       solicitarOrcamento();
+      return;
+    }
+
+    if (evento.target.closest('[data-painel-recusar]')) {
+      solicitarRecusa();
       return;
     }
 

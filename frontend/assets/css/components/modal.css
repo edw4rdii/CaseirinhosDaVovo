@@ -1,4 +1,5 @@
-.modal-enviar-orcamento {
+.modal-enviar-orcamento,
+.modal-recusar-pedido {
   width: min(560px, calc(100vw - 48px));
   max-width: calc(100vw - 48px);
   max-height: calc(100vh - 48px);
@@ -13,15 +14,25 @@
   box-shadow: 0 12px 36px rgba(45, 31, 22, 0.22);
 }
 
-.modal-enviar-orcamento::backdrop {
+.modal-recusar-pedido--seletor-aberto {
+  overflow: visible;
+}
+
+.modal-enviar-orcamento::backdrop,
+.modal-recusar-pedido::backdrop {
   background-color: rgba(45, 31, 22, 0.52);
 }
 
-.modal-enviar-orcamento__estrutura {
+.modal-enviar-orcamento__estrutura,
+.modal-recusar-pedido__estrutura {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-5);
   padding: var(--espaco-8);
+}
+
+.modal-recusar-pedido__estrutura {
+  gap: var(--espaco-4);
 }
 
 .modal-enviar-orcamento__cabecalho {
@@ -204,4 +215,187 @@
 
 .modal-enviar-orcamento__acoes .modal-enviar-orcamento__aprovar {
   width: 100%;
+}
+
+.modal-recusar-pedido__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.modal-recusar-pedido__titulo {
+  color: var(--cor-marrom);
+  font-size: 18px;
+  font-weight: var(--fonte-peso-bold);
+  line-height: 24px;
+}
+
+.modal-recusar-pedido__campo {
+  gap: 6px;
+}
+
+.modal-recusar-pedido__campo .campo__rotulo,
+.modal-recusar-pedido__mensagem-rotulo {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.modal-recusar-pedido__campo .campo__input {
+  height: 44px;
+  font-size: 13px;
+}
+
+.modal-recusar-pedido__campo .campo__input--select {
+  padding-right: 40px;
+}
+
+.modal-recusar-pedido__campo .campo__mensagem {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.modal-recusar-pedido__mensagem-secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.modal-recusar-pedido__mensagem-rotulo {
+  color: var(--cor-texto);
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.modal-recusar-pedido__mensagem {
+  height: 120px;
+  min-height: 120px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.modal-recusar-pedido__contador {
+  color: var(--cor-texto-secundario);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: right;
+}
+
+.modal-recusar-pedido__proposta {
+  display: grid;
+  gap: 2px;
+}
+
+.modal-recusar-pedido__alternancia {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: fit-content;
+  cursor: pointer;
+}
+
+.modal-recusar-pedido__controle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 22px;
+  margin: 0;
+  opacity: 0;
+}
+
+.modal-recusar-pedido__trilho {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  width: 40px;
+  height: 22px;
+  padding: 3px;
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-neutro-fundo);
+  transition: background-color 0.15s ease;
+}
+
+.modal-recusar-pedido__trilho span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--cor-branco);
+  box-shadow: 0 1px 3px rgba(45, 31, 22, 0.24);
+  transition: transform 0.15s ease;
+}
+
+.modal-recusar-pedido__controle:checked + .modal-recusar-pedido__trilho {
+  background-color: var(--cor-acao);
+}
+
+.modal-recusar-pedido__controle:checked + .modal-recusar-pedido__trilho span {
+  transform: translateX(18px);
+}
+
+.modal-recusar-pedido__controle:focus-visible + .modal-recusar-pedido__trilho {
+  outline: 2px solid var(--cor-caramelo);
+  outline-offset: 2px;
+}
+
+.modal-recusar-pedido__alternancia-titulo {
+  color: var(--cor-texto);
+  font-size: 12px;
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+}
+
+.modal-recusar-pedido__proposta-descricao {
+  margin-left: 52px;
+  color: var(--cor-texto-secundario);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.modal-recusar-pedido__data-hora {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--espaco-3);
+}
+
+.modal-recusar-pedido__data-hora[hidden] {
+  display: none !important;
+}
+
+.modal-recusar-pedido__acoes {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.9fr) minmax(0, 1.8fr);
+  gap: var(--espaco-3);
+}
+
+.modal-recusar-pedido__acoes .botao {
+  min-height: 44px;
+  padding-inline: var(--espaco-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.modal-recusar-pedido__acoes .modal-recusar-pedido__voltar {
+  border-width: 1.5px;
+}
+
+.modal-recusar-pedido__acoes .modal-recusar-pedido__confirmar {
+  width: 100%;
+  background-color: var(--cor-erro);
+}
+
+.modal-recusar-pedido__acoes .modal-recusar-pedido__confirmar:hover {
+  background-color: var(--cor-erro-hover);
+}
+
+.modal-recusar-pedido__acoes .modal-recusar-pedido__confirmar:active {
+  background-color: var(--cor-erro-pressionado);
+}
+
+.modal-recusar-pedido__acoes .modal-recusar-pedido__confirmar:disabled {
+  background-color: var(--cor-superficie-desabilitada);
+  color: var(--cor-texto-desabilitado);
+  cursor: not-allowed;
+  box-shadow: none;
 }

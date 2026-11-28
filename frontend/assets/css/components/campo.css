@@ -142,6 +142,19 @@
   color: var(--cor-texto-placeholder);
 }
 
+.campo__seletor-nativo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .campo__icone {
   position: absolute;
   right: 14px;
@@ -166,4 +179,81 @@
   background-size: 20px;
   -webkit-appearance: none;
   appearance: none;
+}
+
+.campo__input--data-hora {
+  padding-right: 46px;
+}
+
+.campo__botao-icone {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.campo__botao-icone:hover {
+  color: var(--cor-marrom);
+}
+
+.campo__icone--botao {
+  position: static;
+  width: 20px;
+  height: 20px;
+}
+
+.campo__seletor-horario {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 58px auto 58px;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie);
+  box-shadow: var(--sombra-menu);
+}
+
+.campo__seletor-coluna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-1);
+  color: var(--cor-texto);
+  font-size: var(--fonte-tamanho-pequeno);
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.campo__seletor-opcoes {
+  overflow: auto;
+  scrollbar-width: none;
+  width: 58px;
+  height: 120px;
+  padding: 2px;
+  border: var(--borda-fina) solid var(--cor-borda-campo);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: var(--fonte-tamanho-pequeno);
+  text-align: center;
+}
+
+.campo__seletor-opcoes::-webkit-scrollbar {
+  display: none;
+}
+
+.campo__seletor-opcoes option {
+  padding: 2px;
 }

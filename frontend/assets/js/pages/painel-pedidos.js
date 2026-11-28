@@ -6,6 +6,7 @@ import { ouvir } from '../core/eventos.js';
 import { ligarAbas } from '../components/abas.js';
 import { ligarPainelLateral } from '../components/painel-lateral.js';
 import { ligarModalEnviarOrcamento } from '../components/modal.js';
+import { ligarModalRecusarPedido } from '../components/modal-recusar-pedido.js';
 
 export async function iniciarPainelPedidos() {
   await montarParciais();
@@ -15,10 +16,14 @@ export async function iniciarPainelPedidos() {
   const modalOrcamento = ligarModalEnviarOrcamento({
     aoVoltar: () => painelLateral.reabrir(),
   });
+  const modalRecusa = ligarModalRecusarPedido({
+    aoVoltar: () => painelLateral.reabrir(),
+  });
   painelLateral = ligarPainelLateral({
     pedidos: PEDIDOS_PENDENTES,
     detalhesDemonstrativos: DETALHES_PEDIDOS_DEMONSTRATIVOS,
     aoSolicitarOrcamento: modalOrcamento.abrir,
+    aoSolicitarRecusa: modalRecusa.abrir,
   });
 }
 
