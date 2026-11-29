@@ -1,0 +1,311 @@
+.cabecalho--painel {
+  border-bottom-color: var(--cor-marrom);
+}
+
+.cabecalho--painel .cabecalho__conteudo {
+  justify-content: space-between;
+  max-width: calc(var(--largura-conteudo) + 2 * var(--espaco-4));
+  min-height: 95px;
+  padding-block: var(--espaco-2);
+}
+
+.cabecalho--painel .cabecalho__logo {
+  width: auto;
+  height: 67px;
+  margin: 0;
+}
+
+.painel-topo__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-subtitulo);
+  font-weight: var(--fonte-peso-bold);
+  line-height: 26px;
+}
+
+.painel-topo__acoes,
+.painel-topo__links {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-6);
+}
+
+.painel-topo__novos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 6px 14px 6px var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-branco);
+  color: var(--cor-marrom);
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.painel-topo__novos::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--cor-desconto);
+  content: '';
+}
+
+.pagina-painel-pedidos {
+  display: flex;
+  flex-direction: column;
+}
+
+.painel-pedidos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6);
+  max-width: calc(var(--largura-conteudo) + 2 * var(--espaco-4));
+  padding-top: var(--espaco-10);
+  padding-bottom: 64px;
+}
+
+.painel-pedidos__introducao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-6);
+}
+
+.painel-pedidos__titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.painel-pedidos__subtitulo {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--cor-texto-secundario);
+}
+
+.painel-pedidos__acoes {
+  display: flex;
+  gap: var(--espaco-3);
+}
+
+.painel-pedidos__botao {
+  padding-inline: var(--espaco-5);
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.painel-pedidos__indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-5);
+}
+
+.painel-pedidos__lista {
+  overflow: hidden;
+  background-color: var(--cor-superficie);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-medio);
+  box-shadow: var(--sombra-cartao);
+}
+
+.painel-pedidos__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-inline: var(--espaco-2) var(--espaco-6);
+  border-bottom: var(--borda-fina) solid var(--cor-borda-suave);
+}
+
+@media (min-width: 1240px) {
+  .painel-pedidos__barra {
+    flex-wrap: nowrap;
+  }
+
+  .painel-pedidos__barra > .abas {
+    flex: 1 1 0;
+    overflow-x: auto;
+  }
+
+  .painel-pedidos__barra .aba {
+    padding-inline: 14px;
+  }
+
+  .painel-pedidos__filtros {
+    flex-shrink: 0;
+  }
+}
+
+.painel-pedidos__filtros {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.painel-pedidos__busca {
+  width: 220px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.painel-pedidos__tipo {
+  width: 160px;
+}
+
+.painel-pedidos__tabela-rolagem {
+  overflow-x: auto;
+}
+
+.painel-pedidos__tabela {
+  width: 100%;
+  min-width: 1160px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.painel-pedidos__tabela th:nth-child(1) { width: 104px; }
+.painel-pedidos__tabela th:nth-child(2) { width: 220px; }
+.painel-pedidos__tabela th:nth-child(3) { width: 320px; }
+.painel-pedidos__tabela th:nth-child(4) { width: 170px; }
+.painel-pedidos__tabela th:nth-child(5) { width: 220px; }
+
+.painel-pedidos__tabela th,
+.painel-pedidos__tabela td {
+  padding-inline: 0;
+}
+
+.painel-pedidos__tabela th:first-child,
+.painel-pedidos__tabela td:first-child {
+  padding-left: var(--espaco-6);
+}
+
+.painel-pedidos__tabela th:last-child,
+.painel-pedidos__tabela td:last-child {
+  padding-right: var(--espaco-6);
+}
+
+.painel-pedidos__tabela th {
+  padding-block: var(--espaco-3);
+  background-color: var(--cor-creme);
+  border-block: var(--borda-fina) solid var(--cor-borda-suave);
+  color: var(--cor-texto-secundario);
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.painel-pedidos__tabela td {
+  padding-block: var(--espaco-4);
+  border-bottom: var(--borda-fina) solid var(--cor-borda-suave);
+  vertical-align: middle;
+}
+
+.painel-pedidos__numero {
+  color: var(--cor-marrom);
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+}
+
+.painel-pedidos__cliente,
+.painel-pedidos__resumo,
+.painel-pedidos__entrega {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+}
+
+.painel-pedidos__resumo {
+  align-items: flex-start;
+}
+
+.painel-pedidos__nome,
+.painel-pedidos__data {
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+}
+
+.painel-pedidos__data {
+  white-space: nowrap;
+}
+
+.painel-pedidos__telefone,
+.painel-pedidos__previsao {
+  font-size: var(--fonte-tamanho-pequeno);
+  line-height: 18px;
+  color: var(--cor-texto-secundario);
+}
+
+.painel-pedidos__previsao {
+  white-space: nowrap;
+}
+
+.painel-pedidos__previsao--urgente {
+  color: var(--cor-laranja-escuro);
+}
+
+.painel-pedidos__descricao {
+  line-height: 20px;
+}
+
+.painel-pedidos__acao {
+  text-align: right;
+}
+
+.painel-pedidos__tabela .painel-pedidos__vazio {
+  padding: var(--espaco-6);
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+.painel-pedidos__paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px var(--espaco-6);
+}
+
+.painel-pedidos__contagem {
+  font-size: var(--fonte-tamanho-pequeno);
+  line-height: 18px;
+  color: var(--cor-texto-secundario);
+}
+
+.painel-pedidos__paginas {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.painel-pedidos__pagina {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background-color: var(--cor-superficie);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto);
+}
+
+.painel-pedidos__pagina:disabled {
+  color: var(--cor-texto-desabilitado);
+  cursor: default;
+}
+
+.painel-pedidos__pagina svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}

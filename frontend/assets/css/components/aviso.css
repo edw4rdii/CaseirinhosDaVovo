@@ -34,3 +34,8 @@
   content: '!';
   background-color: var(--cor-erro);
 }
+
+.aviso--atencao {
+  background-color: var(--cor-aviso-fundo);
+  border-color: var(--cor-desconto);
+}

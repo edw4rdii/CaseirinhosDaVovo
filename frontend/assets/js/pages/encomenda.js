@@ -5,10 +5,11 @@ import { obterSessao } from '../core/acesso.js';
 import { gravarArmazenado } from '../core/armazenamento.js';
 import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
 import { ligarUpload } from '../components/upload.js';
+import { ligarSeletorHorario } from '../components/seletor-horario.js';
 import { definirErroCampo, limparErroCampo } from '../components/campo.js';
 // import { criarEncomenda } from '../services/pedido-service.js';
 import { CHAVE_ULTIMO_PEDIDO } from '../services/pedido-service.js';
-import { mascararTelefone } from '../utils/mascaras.js';
+import { aplicarMascara, mascararTelefone } from '../utils/mascaras.js';
 import { paraInputData, formatarDataInput, converterDataParaISO } from '../utils/datas.js';
 import { validarObrigatorio, validarTelefone } from '../utils/validadores.js';
 
@@ -48,13 +49,7 @@ function ligarFormulario(formulario) {
   const data = entradaDe('data');
   const horario = entradaDe('horario');
   const seletorData = selecionar('[data-seletor="data"]', formulario);
-  const seletorHorario = selecionar('[data-seletor-horario]', formulario);
-  const horaSeletor = selecionar('[data-horario-hora]', seletorHorario);
-  const minutoSeletor = selecionar('[data-horario-minuto]', seletorHorario);
-  const botaoSeletorHorario = selecionar('[data-horario-abrir]', formulario);
   seletorData.min = hoje;
-  preencherOpcoes(horaSeletor, 24);
-  preencherOpcoes(minutoSeletor, 60);
 
   ouvir(data, 'beforeinput', (evento) => {
     if (evento.data && /[^0-9/]/.test(evento.data)) evento.preventDefault();
@@ -64,60 +59,15 @@ function ligarFormulario(formulario) {
     const dataISO = converterDataParaISO(data.value);
     if (dataISO) seletorData.value = dataISO;
   });
-  ouvir(horario, 'beforeinput', (evento) => {
-    if (evento.data && /[^0-9:]/.test(evento.data)) evento.preventDefault();
-  });
-  ouvir(horario, 'input', () => {
-    aplicarMascara(horario, 4, ':');
-    if (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(horario.value)) {
-      const [hora, minuto] = horario.value.split(':');
-      horaSeletor.value = hora;
-      minutoSeletor.value = minuto;
-    }
-  });
+  ligarSeletorHorario(campoDe('horario'));
   ouvir(data, 'click', () => {
     if (typeof seletorData.showPicker === 'function') seletorData.showPicker();
     else seletorData.click();
   });
-  ouvir(horario, 'click', () => abrirSeletorHorario());
   ouvir(seletorData, 'change', () => {
     data.value = formatarDataInput(seletorData.value);
     data.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  const atualizarHorarioPelosSeletores = () => {
-    horario.value = `${horaSeletor.value}:${minutoSeletor.value}`;
-    horario.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  ouvir(horaSeletor, 'change', atualizarHorarioPelosSeletores);
-  ouvir(minutoSeletor, 'change', atualizarHorarioPelosSeletores);
-  ouvir(botaoSeletorHorario, 'click', () => {
-    if (seletorHorario.classList.contains('oculto')) abrirSeletorHorario(true);
-    else fecharSeletorHorario();
-  });
-  ouvir(document, 'click', (evento) => {
-    if (!campoDe('horario').contains(evento.target)) {
-      fecharSeletorHorario();
-    }
-  });
-  ouvir(seletorHorario, 'keydown', (evento) => {
-    if (evento.key === 'Escape') {
-      fecharSeletorHorario();
-      botaoSeletorHorario.focus();
-    }
-  });
-
-  function abrirSeletorHorario(focar = false) {
-    seletorHorario.classList.remove('oculto');
-    seletorHorario.setAttribute('aria-hidden', 'false');
-    botaoSeletorHorario.setAttribute('aria-expanded', 'true');
-    if (focar) horaSeletor.focus();
-  }
-
-  function fecharSeletorHorario() {
-    seletorHorario.classList.add('oculto');
-    seletorHorario.setAttribute('aria-hidden', 'true');
-    botaoSeletorHorario.setAttribute('aria-expanded', 'false');
-  }
 
   const upload = ligarUpload(selecionar('[data-upload]', formulario), {
     aoAlterar: () => {
@@ -237,38 +187,6 @@ function montarResumo(formulario, arquivoFoto) {
     whatsapp: valores.whatsapp || SEM_VALOR,
     valor: 'A confirmar na aprovação',
   };
-}
-
-function aplicarMascara(entrada, limiteDigitos, separador) {
-  const posicao = entrada.selectionStart ?? entrada.value.length;
-  const digitosAtePosicao = entrada.value.slice(0, posicao).replace(/\D/g, '').length;
-  const digitos = entrada.value.replace(/\D/g, '').slice(0, limiteDigitos);
-  const posicoesSeparador = separador === '/' ? [2, 4] : [2];
-
-  let valor = '';
-  for (let indice = 0; indice < digitos.length; indice += 1) {
-    if (posicoesSeparador.includes(indice)) valor += separador;
-    valor += digitos[indice];
-  }
-  entrada.value = valor;
-
-  const separadoresAntesCursor = posicoesSeparador.filter((indice) => (
-    indice < digitos.length && indice <= digitosAtePosicao
-  )).length;
-  const novoCursor = Math.min(digitosAtePosicao, digitos.length) + separadoresAntesCursor;
-  entrada.setSelectionRange(novoCursor, novoCursor);
-}
-
-function preencherOpcoes(seletor, quantidade) {
-  const opcoes = document.createDocumentFragment();
-  for (let valor = 0; valor < quantidade; valor += 1) {
-    const texto = String(valor).padStart(2, '0');
-    const opcao = document.createElement('option');
-    opcao.value = texto;
-    opcao.textContent = texto;
-    opcoes.append(opcao);
-  }
-  seletor.append(opcoes);
 }
 
 function atualizarResumo(formulario) {

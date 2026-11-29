@@ -1,0 +1,30 @@
+.cartao-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  padding: var(--espaco-5) var(--espaco-6);
+  background-color: var(--cor-superficie);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-medio);
+  box-shadow: var(--sombra-cartao);
+}
+
+.cartao-resumo__titulo {
+  font-size: var(--fonte-tamanho-texto);
+  font-weight: var(--fonte-peso-regular);
+  line-height: 20px;
+  color: var(--cor-texto-secundario);
+}
+
+.cartao-resumo__valor {
+  font-size: 32px;
+  font-weight: var(--fonte-peso-bold);
+  line-height: 40px;
+  color: var(--cor-marrom);
+}
+
+.cartao-resumo__detalhe {
+  font-size: var(--fonte-tamanho-pequeno);
+  line-height: 18px;
+  color: var(--cor-texto-secundario);
+}
