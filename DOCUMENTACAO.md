@@ -102,9 +102,9 @@ backend/
 │   ├── constants/         # (vazios) status-pedido, etapas-producao, categorias-fluxo-caixa, perfis, tipos-pedido
 │   ├── controllers/       # (vazios) auth, usuario, produto, categoria, pedido, producao, fluxo-caixa, upload
 │   ├── middlewares/       # (vazios) autenticacao, autorizacao, erros, nao-encontrado, upload, validacao
-│   ├── models/            # ✅ catalogoModels.js (teste de conexão) — [A decidir] manter pasta ou migrar tudo p/ repositories
+│   ├── models/            # (vazio) catalogoModels.js — reservado para implementação futura
 │   ├── repositories/      # (vazios) categoria, fluxo-caixa, pedido, producao, produto, usuario
-│   ├── routes/            # ✅ catalogoRoutes.js (rotas /teste) | demais vazios, index.js vazio
+│   ├── routes/            # ✅ index.js (prefixo /api), fluxo-caixa, pedido | demais vazios (incl. catalogo.routes.js)
 │   ├── services/          # (vazios)
 │   ├── utils/             # (vazios) async-handler, datas, erro-http, moeda
 │   └── validators/        # (vazios)
@@ -128,7 +128,7 @@ frontend/
 └── data/mocks/            # dados falsos usados enquanto a API não existe
 ```
 
-> Convenção de nomes do backend: arquivos em **kebab-case** com sufixo da camada: `pedido.controller.js`, `pedido.service.js`, `pedido.repository.js`, `pedido.routes.js`, `pedido.validator.js`. Os arquivos `catalogo*` (sem sufixo) foram o teste inicial — **[A decidir]** removê-los quando as rotas reais existirem.
+> Convenção de nomes do backend: arquivos em **kebab-case** com sufixo da camada: `pedido.controller.js`, `pedido.service.js`, `pedido.repository.js`, `pedido.routes.js`, `pedido.validator.js`.
 
 ---
 
@@ -443,7 +443,7 @@ cd backend
 npm install
 # criar o arquivo .env (seção 10)
 npm run dev          # sobe em http://localhost:3000
-# testes rápidos: GET http://localhost:3000/teste  e  /teste-banco
+# teste rápido (usa o banco): GET http://localhost:3000/api/pedidos
 
 # Frontend
 # é estático: abrir frontend/index.html com a extensão Live Server do VS Code
@@ -488,7 +488,7 @@ Divisão: os módulos 3, 4 e 5 podem andar em paralelo depois do passo 1, pois c
 | 13 | Hash de senha | recomendação: bcryptjs | 7 |
 | 14 | CORS restrito em produção | sim, antes da entrega | 7 |
 | 15 | Imagens em produção | repo (recomendado) / Vercel Blob / Cloudinary | 8 |
-| 16 | Pasta `models/` e arquivos `catalogo*` | migrar p/ repositories e remover | 3.2 |
+| 16 | Pasta `models/` e arquivos `catalogo*` | código de teste removido (28/11/2026); arquivos mantidos vazios para implementação futura | 3.2 |
 | 17 | Uso de `database/migrations` e `seeds` | seeds de teste são úteis; migrations talvez não | 3.2 |
 
 ---

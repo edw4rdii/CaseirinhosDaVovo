@@ -26,3 +26,8 @@ export function fimDoDiaBR(dia) {
 export function dataValida(valor) {
   return !isNaN(paraDataBR(valor).getTime());
 }
+
+// Dia atual em Brasília no formato AAAA-MM-DD (en-CA formata assim).
+export function hojeBR() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
