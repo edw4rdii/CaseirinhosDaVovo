@@ -3,6 +3,7 @@ import { montarParciais } from '../core/partials.js';
 import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarModalLancamento } from '../components/modal-lancamento.js';
+import { ligarDetalheLancamento } from '../components/lancamento-detalhe.js';
 import {
   adicionarLancamentoFluxoCaixa,
   atualizarLancamentoFluxoCaixa,
@@ -72,9 +73,10 @@ export async function iniciarPainelFluxoCaixa() {
       );
     },
   });
+  const detalheLancamento = ligarDetalheLancamento();
 
   preencherCategorias(elementos.categoria, lancamentos);
-  ligarEventos(elementos, estado, dadosLancamentos, modalLancamento);
+  ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento);
   renderizar(elementos, estado, dadosLancamentos.lista);
 }
 
@@ -127,7 +129,7 @@ function preencherCategorias(seletor, lancamentos) {
   })));
 }
 
-function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento) {
+function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento) {
   const atualizarFiltros = () => {
     sincronizarEstadoCampos(elementos, estado);
     estado.pagina = 1;
@@ -185,15 +187,19 @@ function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento) {
     renderizar(elementos, estado, dadosLancamentos.lista);
   });
   ouvir(elementos.tabela, 'click', (evento) => {
-    const botaoEditar = evento.target.closest('[data-acao-lancamento="editar"]');
-    if (!botaoEditar) return;
-    const id = botaoEditar.closest('[data-lancamento]')?.dataset.lancamento;
+    const botaoAcao = evento.target.closest('[data-acao-lancamento]');
+    if (!botaoAcao) return;
+    const id = botaoAcao.closest('[data-lancamento]')?.dataset.lancamento;
     const lancamento = dadosLancamentos.lista.find((item) => item.id === id);
     if (!lancamento) {
-      mostrarFeedback(elementos.feedback, 'Não foi possível localizar este lançamento para edição.', true);
+      mostrarFeedback(elementos.feedback, 'Não foi possível localizar este lançamento.', true);
       return;
     }
-    modalLancamento.editar(lancamento);
+    if (botaoAcao.dataset.acaoLancamento === 'ver') {
+      detalheLancamento.abrir(lancamento);
+    } else if (botaoAcao.dataset.acaoLancamento === 'editar') {
+      modalLancamento.editar(lancamento);
+    }
   });
 }
 
@@ -391,7 +397,7 @@ function criarLinhaLancamento(lancamento) {
 function criarCelulaAcoes(lancamento) {
   const celula = criarElemento('td', { classes: ['painel-fluxo-caixa__acoes-linha'] });
   [
-    { rotulo: 'Ver', acao: 'ver', habilitada: false },
+    { rotulo: 'Ver', acao: 'ver', habilitada: true },
     { rotulo: 'Editar', acao: 'editar', habilitada: true },
     { rotulo: 'Excluir', acao: 'excluir', habilitada: false },
   ].forEach(({ rotulo, acao, habilitada }) => {
