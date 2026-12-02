@@ -49,6 +49,15 @@ export function atualizarLancamentoFluxoCaixa(id, dados) {
   return lancamentoAtualizado;
 }
 
+export function excluirLancamentoFluxoCaixa(id) {
+  const lancamentos = obterLancamentosFluxoCaixa();
+  const lancamento = lancamentos.find((item) => item.id === id);
+  if (!lancamento) throw new Error('O lançamento que você tentou excluir não foi encontrado.');
+
+  persistirLancamentos(lancamentos.filter((item) => item.id !== id));
+  return lancamento;
+}
+
 export function resumirLancamentos(lancamentos) {
   return lancamentos.reduce((resumo, lancamento) => {
     if (lancamento.tipo === 'entrada') {

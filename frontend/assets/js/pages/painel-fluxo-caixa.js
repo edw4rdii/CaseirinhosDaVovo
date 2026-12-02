@@ -4,9 +4,11 @@ import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarModalLancamento } from '../components/modal-lancamento.js';
 import { ligarDetalheLancamento } from '../components/lancamento-detalhe.js';
+import { ligarModalExcluirLancamento } from '../components/modal-excluir-lancamento.js';
 import {
   adicionarLancamentoFluxoCaixa,
   atualizarLancamentoFluxoCaixa,
+  excluirLancamentoFluxoCaixa,
   obterLancamentosFluxoCaixa,
   resumirLancamentos,
 } from '../services/fluxo-caixa-service.js';
@@ -74,9 +76,18 @@ export async function iniciarPainelFluxoCaixa() {
     },
   });
   const detalheLancamento = ligarDetalheLancamento();
+  const modalExcluirLancamento = ligarModalExcluirLancamento({
+    aoExcluir(id) {
+      excluirLancamentoFluxoCaixa(id);
+      dadosLancamentos.lista = obterLancamentosFluxoCaixa();
+      limparFiltros(elementos, estado);
+      renderizar(elementos, estado, dadosLancamentos.lista);
+      mostrarFeedback(elementos.feedback, 'Lançamento excluído com sucesso.');
+    },
+  });
 
   preencherCategorias(elementos.categoria, lancamentos);
-  ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento);
+  ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento, modalExcluirLancamento);
   renderizar(elementos, estado, dadosLancamentos.lista);
 }
 
@@ -129,7 +140,7 @@ function preencherCategorias(seletor, lancamentos) {
   })));
 }
 
-function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento) {
+function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento, modalExcluirLancamento) {
   const atualizarFiltros = () => {
     sincronizarEstadoCampos(elementos, estado);
     estado.pagina = 1;
@@ -199,7 +210,13 @@ function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, deta
       detalheLancamento.abrir(lancamento);
     } else if (botaoAcao.dataset.acaoLancamento === 'editar') {
       modalLancamento.editar(lancamento);
+    } else if (botaoAcao.dataset.acaoLancamento === 'excluir') {
+      modalExcluirLancamento.abrir(lancamento);
     }
+  });
+  ouvir(elementos.tabela, 'click', (evento) => {
+    if (!evento.target.closest('[data-adicionar-primeiro-lancamento]')) return;
+    selecionar('[data-adicionar-lancamento]')?.click();
   });
 }
 
@@ -321,7 +338,7 @@ function renderizar(elementos, estado, lancamentos) {
 
   elementos.tabela.replaceChildren(...(pagina.length
     ? pagina.map(criarLinhaLancamento)
-    : [criarLinhaSemResultados()]));
+    : [lancamentos.length ? criarLinhaSemResultados() : criarLinhaEstadoVazio()]));
   renderizarFiltrosAplicados(elementos, estado);
   renderizarPeriodos(elementos.periodos, estado.periodo);
 }
@@ -399,7 +416,7 @@ function criarCelulaAcoes(lancamento) {
   [
     { rotulo: 'Ver', acao: 'ver', habilitada: true },
     { rotulo: 'Editar', acao: 'editar', habilitada: true },
-    { rotulo: 'Excluir', acao: 'excluir', habilitada: false },
+    { rotulo: 'Excluir', acao: 'excluir', habilitada: true },
   ].forEach(({ rotulo, acao, habilitada }) => {
     const atributos = {
       type: 'button',
@@ -426,6 +443,26 @@ function criarLinhaSemResultados() {
     atributos: { colspan: '6' },
     texto: 'Nenhum lançamento corresponde aos filtros atuais.',
   }));
+  return linha;
+}
+
+function criarLinhaEstadoVazio() {
+  const linha = criarElemento('tr');
+  const celula = criarElemento('td', {
+    classes: ['painel-fluxo-caixa__estado-vazio'],
+    atributos: { colspan: '6' },
+  });
+  celula.append(
+    criarElemento('strong', { texto: 'Nenhum lançamento cadastrado' }),
+    criarElemento('span', { texto: 'Adicione sua primeira entrada ou saída para começar a acompanhar o fluxo de caixa.' }),
+  );
+  const botao = criarElemento('button', {
+    classes: ['botao', 'botao--primario', 'painel-fluxo-caixa__estado-vazio-botao'],
+    atributos: { type: 'button', 'data-adicionar-primeiro-lancamento': '' },
+    texto: 'Adicionar lançamento',
+  });
+  celula.append(botao);
+  linha.append(celula);
   return linha;
 }
 
