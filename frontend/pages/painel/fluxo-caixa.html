@@ -19,6 +19,9 @@
     <link rel="stylesheet" href="../../assets/css/components/cartao-resumo.css" />
     <link rel="stylesheet" href="../../assets/css/components/etiqueta-status.css" />
     <link rel="stylesheet" href="../../assets/css/components/etiqueta-tipo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/opcao-selecionavel.css" />
+    <link rel="stylesheet" href="../../assets/css/components/modal.css" />
+    <link rel="stylesheet" href="../../assets/css/components/upload.css" />
     <link rel="stylesheet" href="../../assets/css/pages/painel-fluxo-caixa.css" />
     <script type="module" src="../../assets/js/pages/painel-fluxo-caixa.js"></script>
   </head>
@@ -31,9 +34,21 @@
           <h1 class="titulo-pagina" id="fluxo-caixa-titulo">Fluxo de Caixa</h1>
           <p>Acompanhe as entradas e saídas da sua loja, filtre por período e confira os lançamentos.</p>
         </div>
-        <button class="botao botao--primario" type="button" disabled title="Disponível na próxima etapa">
-          Adicionar lançamento
-        </button>
+        <div class="painel-fluxo-caixa__adicionar" data-menu-lancamento>
+          <button class="botao botao--primario" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-lancamento" data-adicionar-lancamento>
+            Adicionar lançamento
+          </button>
+          <div class="painel-fluxo-caixa__menu-lancamento" id="menu-lancamento" role="group" aria-label="Tipo de lançamento" hidden>
+            <button type="button" data-novo-lancamento="entrada">
+              <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--entrada" aria-hidden="true">+</span>
+              <span>Nova entrada</span>
+            </button>
+            <button type="button" data-novo-lancamento="saida">
+              <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--saida" aria-hidden="true">−</span>
+              <span>Nova saída</span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <section class="painel-fluxo-caixa__indicadores" aria-label="Resumo financeiro do período" data-indicadores>
@@ -164,5 +179,6 @@
     </main>
 
     <div data-parcial="footer-auth"></div>
+    <div data-parcial="painel/modal-lancamento"></div>
   </body>
 </html>

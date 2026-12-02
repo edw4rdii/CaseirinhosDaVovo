@@ -1,7 +1,8 @@
-import { DATA_REFERENCIA_FLUXO_CAIXA } from '../../../data/mocks/lancamentos-fluxo-caixa.js';
+import { CATEGORIAS_POR_TIPO, DATA_REFERENCIA_FLUXO_CAIXA } from '../../../data/mocks/lancamentos-fluxo-caixa.js';
 import { montarParciais } from '../core/partials.js';
 import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
+import { ligarModalLancamento } from '../components/modal-lancamento.js';
 import { obterLancamentosFluxoCaixa, resumirLancamentos } from '../services/fluxo-caixa-service.js';
 import { aplicarMascara } from '../utils/mascaras.js';
 import { converterDataParaISO, formatarDataInput } from '../utils/datas.js';
@@ -19,6 +20,7 @@ const ROTULOS_STATUS = {
 export async function iniciarPainelFluxoCaixa() {
   await montarParciais();
 
+  ligarModalLancamento();
   const elementos = obterElementos();
   if (Object.values(elementos).some((elemento) => !elemento)) return;
 
@@ -75,7 +77,11 @@ function obterElementos() {
 }
 
 function preencherCategorias(seletor, lancamentos) {
-  const categorias = [...new Set(lancamentos.map((lancamento) => lancamento.categoria))]
+  const categorias = [...new Set([
+    ...CATEGORIAS_POR_TIPO.entrada,
+    ...CATEGORIAS_POR_TIPO.saida,
+    ...lancamentos.map((lancamento) => lancamento.categoria),
+  ])]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'));
   seletor.append(...categorias.map((categoria) => criarElemento('option', {
     atributos: { value: categoria },
