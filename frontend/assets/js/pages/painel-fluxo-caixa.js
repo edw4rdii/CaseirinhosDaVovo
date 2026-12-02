@@ -3,7 +3,12 @@ import { montarParciais } from '../core/partials.js';
 import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarModalLancamento } from '../components/modal-lancamento.js';
-import { obterLancamentosFluxoCaixa, resumirLancamentos } from '../services/fluxo-caixa-service.js';
+import {
+  adicionarLancamentoFluxoCaixa,
+  atualizarLancamentoFluxoCaixa,
+  obterLancamentosFluxoCaixa,
+  resumirLancamentos,
+} from '../services/fluxo-caixa-service.js';
 import { aplicarMascara } from '../utils/mascaras.js';
 import { converterDataParaISO, formatarDataInput } from '../utils/datas.js';
 import { formatarMoeda } from '../utils/formatadores.js';
@@ -20,30 +25,63 @@ const ROTULOS_STATUS = {
 export async function iniciarPainelFluxoCaixa() {
   await montarParciais();
 
-  ligarModalLancamento();
   const elementos = obterElementos();
   if (Object.values(elementos).some((elemento) => !elemento)) return;
 
-  const lancamentos = obterLancamentosFluxoCaixa();
+  let lancamentos;
+  try {
+    lancamentos = obterLancamentosFluxoCaixa();
+  } catch (erro) {
+    console.error(erro);
+    mostrarFeedback(elementos.feedback, erro.message, true);
+    return;
+  }
+
+  const dadosLancamentos = { lista: lancamentos };
   const estado = {
     tipo: '',
     categoria: '',
     consulta: '',
-    dataInicial: '2026-10-01',
-    dataFinal: '2026-10-31',
-    periodo: 'mes',
+    dataInicial: '',
+    dataFinal: '',
+    periodo: '',
     ordenacao: 'recentes',
     pagina: 1,
   };
+  const mesReferencia = DATA_REFERENCIA_FLUXO_CAIXA.slice(0, 7);
+  if (lancamentos.every((lancamento) => lancamento.data.startsWith(mesReferencia))) {
+    aplicarPeriodo(estado, 'mes');
+  }
+  elementos.dataInicial.value = formatarDataInput(estado.dataInicial);
+  elementos.dataFinal.value = formatarDataInput(estado.dataFinal);
+  elementos.calendarioInicial.value = estado.dataInicial;
+  elementos.calendarioFinal.value = estado.dataFinal;
+
+  const modalLancamento = ligarModalLancamento({
+    aoSalvar(dados) {
+      const editando = Boolean(dados.id);
+      if (editando) atualizarLancamentoFluxoCaixa(dados.id, dados);
+      else adicionarLancamentoFluxoCaixa(dados);
+
+      dadosLancamentos.lista = obterLancamentosFluxoCaixa();
+      limparFiltros(elementos, estado);
+      renderizar(elementos, estado, dadosLancamentos.lista);
+      mostrarFeedback(
+        elementos.feedback,
+        editando ? 'Lançamento atualizado com sucesso.' : 'Lançamento cadastrado com sucesso.',
+      );
+    },
+  });
 
   preencherCategorias(elementos.categoria, lancamentos);
-  ligarEventos(elementos, estado, lancamentos);
-  renderizar(elementos, estado, lancamentos);
+  ligarEventos(elementos, estado, dadosLancamentos, modalLancamento);
+  renderizar(elementos, estado, dadosLancamentos.lista);
 }
 
 function obterElementos() {
   return {
     categoria: selecionar('[data-categoria]'),
+    feedback: selecionar('[data-fluxo-caixa-feedback]'),
     busca: selecionar('[data-busca]'),
     dataInicial: selecionar('[data-data-inicial]'),
     dataFinal: selecionar('[data-data-final]'),
@@ -89,11 +127,11 @@ function preencherCategorias(seletor, lancamentos) {
   })));
 }
 
-function ligarEventos(elementos, estado, lancamentos) {
+function ligarEventos(elementos, estado, dadosLancamentos, modalLancamento) {
   const atualizarFiltros = () => {
     sincronizarEstadoCampos(elementos, estado);
     estado.pagina = 1;
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   };
 
   ouvir(elementos.categoria, 'change', atualizarFiltros);
@@ -111,12 +149,12 @@ function ligarEventos(elementos, estado, lancamentos) {
   ouvir(elementos.ordenacao, 'change', () => {
     estado.ordenacao = elementos.ordenacao.value;
     estado.pagina = 1;
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   });
   elementos.abas.forEach((aba) => ouvir(aba, 'click', () => {
     estado.tipo = aba.dataset.tipo;
     estado.pagina = 1;
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   }));
   elementos.periodos.forEach((botao) => ouvir(botao, 'click', () => {
     aplicarPeriodo(estado, botao.dataset.periodo);
@@ -125,39 +163,54 @@ function ligarEventos(elementos, estado, lancamentos) {
     elementos.calendarioInicial.value = estado.dataInicial;
     elementos.calendarioFinal.value = estado.dataFinal;
     estado.pagina = 1;
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   }));
   ouvir(elementos.limparFiltros, 'click', () => {
-    estado.tipo = '';
-    estado.categoria = '';
-    estado.consulta = '';
-    estado.dataInicial = '';
-    estado.dataFinal = '';
-    estado.periodo = '';
-    estado.pagina = 1;
-    elementos.categoria.value = '';
-    elementos.busca.value = '';
-    elementos.dataInicial.value = '';
-    elementos.dataFinal.value = '';
-    elementos.calendarioInicial.value = '';
-    elementos.calendarioFinal.value = '';
-    renderizar(elementos, estado, lancamentos);
+    limparFiltros(elementos, estado);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   });
   ouvir(elementos.chipsFiltro, 'click', (evento) => {
     const botao = evento.target.closest('[data-remover-filtro]');
     if (!botao) return;
     removerFiltro(botao.dataset.removerFiltro, elementos, estado);
     estado.pagina = 1;
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   });
   ouvir(elementos.paginaAnterior, 'click', () => {
     estado.pagina = Math.max(1, estado.pagina - 1);
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   });
   ouvir(elementos.paginaProxima, 'click', () => {
     estado.pagina += 1;
-    renderizar(elementos, estado, lancamentos);
+    renderizar(elementos, estado, dadosLancamentos.lista);
   });
+  ouvir(elementos.tabela, 'click', (evento) => {
+    const botaoEditar = evento.target.closest('[data-acao-lancamento="editar"]');
+    if (!botaoEditar) return;
+    const id = botaoEditar.closest('[data-lancamento]')?.dataset.lancamento;
+    const lancamento = dadosLancamentos.lista.find((item) => item.id === id);
+    if (!lancamento) {
+      mostrarFeedback(elementos.feedback, 'Não foi possível localizar este lançamento para edição.', true);
+      return;
+    }
+    modalLancamento.editar(lancamento);
+  });
+}
+
+function limparFiltros(elementos, estado) {
+  estado.tipo = '';
+  estado.categoria = '';
+  estado.consulta = '';
+  estado.dataInicial = '';
+  estado.dataFinal = '';
+  estado.periodo = '';
+  estado.pagina = 1;
+  elementos.categoria.value = '';
+  elementos.busca.value = '';
+  elementos.dataInicial.value = '';
+  elementos.dataFinal.value = '';
+  elementos.calendarioInicial.value = '';
+  elementos.calendarioFinal.value = '';
 }
 
 function sincronizarEstadoCampos(elementos, estado) {
@@ -330,17 +383,30 @@ function criarLinhaLancamento(lancamento) {
       classes: ['painel-fluxo-caixa__valor', `painel-fluxo-caixa__valor--${lancamento.tipo}`],
       texto: valor,
     }),
-    criarCelulaAcoes(),
+    criarCelulaAcoes(lancamento),
   );
   return linha;
 }
 
-function criarCelulaAcoes() {
+function criarCelulaAcoes(lancamento) {
   const celula = criarElemento('td', { classes: ['painel-fluxo-caixa__acoes-linha'] });
-  ['Ver', 'Editar', 'Excluir'].forEach((rotulo) => {
+  [
+    { rotulo: 'Ver', acao: 'ver', habilitada: false },
+    { rotulo: 'Editar', acao: 'editar', habilitada: true },
+    { rotulo: 'Excluir', acao: 'excluir', habilitada: false },
+  ].forEach(({ rotulo, acao, habilitada }) => {
+    const atributos = {
+      type: 'button',
+      'aria-label': `${rotulo} ${lancamento.descricao}`,
+    };
+    if (habilitada) atributos['data-acao-lancamento'] = acao;
+    else {
+      atributos.disabled = '';
+      atributos.title = 'Disponível em uma próxima etapa';
+    }
     celula.append(criarElemento('button', {
       classes: ['link', 'painel-fluxo-caixa__acao'],
-      atributos: { type: 'button', disabled: '', title: 'Disponível em uma próxima etapa' },
+      atributos,
       texto: rotulo,
     }));
   });
@@ -413,6 +479,13 @@ function capitalizar(texto) {
 
 function formatarResultado(valor) {
   return valor < 0 ? `− ${formatarMoeda(Math.abs(valor))}` : formatarMoeda(valor);
+}
+
+function mostrarFeedback(elemento, mensagem, erro = false) {
+  elemento.textContent = mensagem;
+  elemento.classList.toggle('aviso--erro', erro);
+  elemento.classList.remove('oculto');
+  elemento.setAttribute('role', erro ? 'alert' : 'status');
 }
 
 function pluralizar(quantidade, singular, plural) {
