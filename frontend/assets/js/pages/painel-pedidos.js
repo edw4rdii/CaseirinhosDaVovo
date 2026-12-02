@@ -7,10 +7,14 @@ import { ligarAbas } from '../components/abas.js';
 import { ligarPainelLateral } from '../components/painel-lateral.js';
 import { ligarModalEnviarOrcamento } from '../components/modal.js';
 import { ligarModalRecusarPedido } from '../components/modal-recusar-pedido.js';
+import { ligarPainelControleProducao } from './painel-controle-producao.js';
 
 export async function iniciarPainelPedidos() {
   await montarParciais();
-  ligarAbas(selecionar('[data-abas]'));
+  ligarPainelControleProducao(selecionar('[data-quadro-producao]'));
+  ligarAbas(selecionar('[data-abas]'), {
+    aoSelecionar: (aba) => atualizarVisualizacaoProducao(aba.dataset.aba === 'producao'),
+  });
   ligarLista();
   let painelLateral;
   const modalOrcamento = ligarModalEnviarOrcamento({
@@ -25,6 +29,28 @@ export async function iniciarPainelPedidos() {
     aoSolicitarOrcamento: modalOrcamento.abrir,
     aoSolicitarRecusa: modalRecusa.abrir,
   });
+}
+
+function atualizarVisualizacaoProducao(estaEmProducao) {
+  const pagina = selecionar('.painel-pedidos__lista');
+  const titulo = selecionar('[data-pedidos-titulo]');
+  const subtitulo = selecionar('[data-pedidos-subtitulo]');
+  const aviso = selecionar('.painel-pedidos__aviso');
+  const indicadores = selecionar('[data-pedidos-indicadores]');
+  const conteudoPedidos = selecionar('[data-pedidos-conteudo]');
+  const quadroProducao = selecionar('[data-quadro-producao]');
+
+  if (!pagina || !titulo || !subtitulo || !aviso || !indicadores || !conteudoPedidos || !quadroProducao) return;
+
+  pagina.classList.toggle('painel-pedidos__lista--producao', estaEmProducao);
+  titulo.textContent = estaEmProducao ? 'Pedidos - Em produção' : 'Pedidos';
+  subtitulo.textContent = estaEmProducao
+    ? 'Acompanhe o progresso do pedido, marque etapas e finalize a produção do pedido.'
+    : 'Acompanhe as encomendas, envie orçamentos e confirme a produção.';
+  aviso.hidden = estaEmProducao;
+  indicadores.hidden = estaEmProducao;
+  conteudoPedidos.hidden = estaEmProducao;
+  quadroProducao.hidden = !estaEmProducao;
 }
 
 function normalizar(texto) {
