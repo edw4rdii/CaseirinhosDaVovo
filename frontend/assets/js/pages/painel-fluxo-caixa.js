@@ -17,6 +17,7 @@ import { converterDataParaISO, formatarDataInput } from '../utils/datas.js';
 import { formatarMoeda } from '../utils/formatadores.js';
 
 const ITENS_POR_PAGINA = 7;
+const SALDO_INICIAL_DEMONSTRATIVO = 7460;
 const FORMATADOR_DATA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 const ROTULOS_STATUS = {
   pago: 'Pago',
@@ -95,6 +96,7 @@ function obterElementos() {
   return {
     categoria: selecionar('[data-categoria]'),
     feedback: selecionar('[data-fluxo-caixa-feedback]'),
+    saldoAtual: selecionar('[data-saldo-atual]'),
     busca: selecionar('[data-busca]'),
     dataInicial: selecionar('[data-data-inicial]'),
     dataFinal: selecionar('[data-data-final]'),
@@ -308,7 +310,11 @@ function renderizar(elementos, estado, lancamentos) {
   const pagina = ordenados.slice(inicio, inicio + ITENS_POR_PAGINA);
   const resumoIndicadores = resumirLancamentos(filtradosSemTipo);
   const resumoTabela = resumirLancamentos(filtrados);
+  const resumoGeral = resumirLancamentos(lancamentos);
 
+  elementos.saldoAtual.textContent = formatarMoeda(
+    SALDO_INICIAL_DEMONSTRATIVO + resumoGeral.totalEntradas - resumoGeral.totalSaidas,
+  );
   elementos.abas.forEach((aba) => {
     aba.setAttribute('aria-pressed', String(aba.dataset.tipo === estado.tipo));
   });

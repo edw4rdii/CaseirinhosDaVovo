@@ -33,6 +33,13 @@
   line-height: 22px;
 }
 
+.painel-fluxo-caixa__introducao > .painel-fluxo-caixa__acoes {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: var(--espaco-3);
+}
+
 .painel-fluxo-caixa__adicionar {
   position: relative;
   flex: 0 0 auto;
@@ -828,6 +835,10 @@
   .painel-fluxo-caixa__introducao {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .painel-fluxo-caixa__introducao > .painel-fluxo-caixa__acoes {
+    flex-wrap: wrap;
   }
 
   .painel-fluxo-caixa__indicadores {
