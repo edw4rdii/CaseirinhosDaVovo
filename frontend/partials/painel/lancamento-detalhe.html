@@ -1,0 +1,59 @@
+<dialog class="lancamento-detalhe" aria-labelledby="lancamento-detalhe-titulo" data-lancamento-detalhe>
+  <div class="lancamento-detalhe__estrutura">
+    <header class="lancamento-detalhe__cabecalho">
+      <div class="lancamento-detalhe__identificacao">
+        <div class="lancamento-detalhe__titulo-linha">
+          <h2 class="lancamento-detalhe__titulo" id="lancamento-detalhe-titulo">Detalhes do lançamento</h2>
+          <span class="etiqueta-tipo" data-detalhe-tipo></span>
+        </div>
+        <p class="lancamento-detalhe__descricao" data-detalhe-descricao></p>
+      </div>
+      <button class="lancamento-detalhe__fechar" type="button" aria-label="Fechar detalhes" data-detalhe-fechar>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </header>
+
+    <section class="lancamento-detalhe__resumo" aria-label="Resumo do lançamento">
+      <div>
+        <span class="lancamento-detalhe__rotulo-valor">Valor do lançamento</span>
+        <strong class="lancamento-detalhe__valor" data-detalhe-valor></strong>
+      </div>
+      <span class="etiqueta-status" data-detalhe-status></span>
+    </section>
+
+    <dl class="lancamento-detalhe__grade">
+      <div class="lancamento-detalhe__campo">
+        <dt>Identificador</dt>
+        <dd data-detalhe-id></dd>
+      </div>
+      <div class="lancamento-detalhe__campo">
+        <dt>Data</dt>
+        <dd data-detalhe-data></dd>
+      </div>
+      <div class="lancamento-detalhe__campo">
+        <dt>Categoria</dt>
+        <dd data-detalhe-categoria></dd>
+      </div>
+      <div class="lancamento-detalhe__campo">
+        <dt>Forma de pagamento</dt>
+        <dd data-detalhe-pagamento></dd>
+      </div>
+      <div class="lancamento-detalhe__campo">
+        <dt>Recorrência</dt>
+        <dd data-detalhe-recorrencia></dd>
+      </div>
+      <div class="lancamento-detalhe__campo lancamento-detalhe__campo--amplo">
+        <dt>Comprovante</dt>
+        <dd data-detalhe-comprovante></dd>
+      </div>
+      <div class="lancamento-detalhe__campo lancamento-detalhe__campo--amplo">
+        <dt>Observação</dt>
+        <dd data-detalhe-observacao></dd>
+      </div>
+    </dl>
+
+    <footer class="lancamento-detalhe__acoes">
+      <button class="botao botao--contorno" type="button" data-detalhe-fechar>Fechar</button>
+    </footer>
+  </div>
+</dialog>
