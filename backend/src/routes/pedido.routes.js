@@ -19,6 +19,6 @@ router.post("/", validarPedido, controllerPedidoCreate);                      //
 router.put("/:id", validarId, validarPedido, controllerPedidoUpdate);         // PUT    /api/pedidos/:id
 router.patch("/:id/status", validarId, validarStatus, controllerPedidoStatus); // PATCH  /api/pedidos/:id/status
 router.patch("/:id/etapa", validarId, validarEtapa, controllerPedidoEtapa);   // PATCH  /api/pedidos/:id/etapa
-router.delete("/:id", validarId, controllerPedidoDelete);                     // DELETE /api/pedidos/:id (cancela)
+router.delete("/:id", validarId, controllerPedidoDelete);                     // DELETE /api/pedidos/:id (marca como recusado)
 
 export default router;

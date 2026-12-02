@@ -32,6 +32,6 @@ export const controllerPedidoEtapa = asyncHandler(async (req, res) => {
 });
 
 export const controllerPedidoDelete = asyncHandler(async (req, res) => {
-  await pedidoService.cancelar(req.params.id);
+  await pedidoService.recusar(req.params.id);
   res.status(204).end();
 });

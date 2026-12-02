@@ -2,6 +2,7 @@ import ErroHttp from "../utils/erro-http.js";
 import * as repositorio from "../repositories/pedido.repository.js";
 import * as produtoRepositorio from "../repositories/produto.repository.js";
 import { STATUS_FINAIS } from "../constants/status-pedido.js";
+import { ETAPAS_PRODUCAO } from "../constants/etapas-producao.js";
 import { paraDataBR, inicioDoDiaBR, fimDoDiaBR } from "../utils/datas.js";
 
 function montarFiltro({ status, dataInicio, dataFim }) {
@@ -72,20 +73,6 @@ async function montarDados(dados, origem) {
   };
 }
 
-// Mantém status e etapa coerentes quando um dos dois muda.
-function statusParaEtapa(etapa, statusAtual) {
-  if (etapa === "pronto") return "pronto";
-  if (etapa !== "fila") return "em_producao";
-  return ["em_producao", "pronto"].includes(statusAtual) ? "confirmado" : statusAtual;
-}
-
-function etapaParaStatus(status, etapaAtual) {
-  if (["pronto", "entregue"].includes(status)) return "pronto";
-  if (status === "em_producao") return ["fila", "pronto"].includes(etapaAtual) ? "preparo" : etapaAtual;
-  if (status === "cancelado") return etapaAtual;
-  return "fila";
-}
-
 export async function listar(query) {
   return repositorio.listar(montarFiltro(query));
 }
@@ -103,8 +90,8 @@ export async function criar(dados) {
   return repositorio.inserir({
     codigo: `PED-${String(numero).padStart(4, "0")}`,
     ...pedido,
-    status: "recebido",
-    etapaProducao: "fila",
+    status: "pendente",
+    etapaProducao: null,
     origem,
     criadoEm: agora,
     atualizadoEm: agora,
@@ -123,24 +110,25 @@ export async function alterarStatus(id, status) {
   const existente = await buscarExistente(id);
   garantirNaoFinalizado(existente);
 
-  return repositorio.atualizar(id, {
-    status,
-    etapaProducao: etapaParaStatus(status, existente.etapaProducao),
-    atualizadoEm: new Date(),
-  });
+  const dados = { status, atualizadoEm: new Date() };
+
+  if (status === "em_producao" && !existente.etapaProducao) {
+    dados.etapaProducao = ETAPAS_PRODUCAO[0];
+  }
+
+  return repositorio.atualizar(id, dados);
 }
 
 export async function alterarEtapa(id, etapa) {
   const existente = await buscarExistente(id);
-  garantirNaoFinalizado(existente);
 
-  return repositorio.atualizar(id, {
-    etapaProducao: etapa,
-    status: statusParaEtapa(etapa, existente.status),
-    atualizadoEm: new Date(),
-  });
+  if (existente.status !== "em_producao") {
+    throw new ErroHttp(400, "Só pedidos em produção podem mudar de etapa");
+  }
+
+  return repositorio.atualizar(id, { etapaProducao: etapa, atualizadoEm: new Date() });
 }
 
-export async function cancelar(id) {
-  await alterarStatus(id, "cancelado");
+export async function recusar(id) {
+  await alterarStatus(id, "recusado");
 }
