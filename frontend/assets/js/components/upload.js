@@ -62,5 +62,8 @@ export function ligarUpload(raiz, { aoAlterar = () => {}, aoRejeitar = () => {} 
     receber(evento.dataTransfer.files[0]);
   });
 
-  return { obterArquivo: () => entrada.files[0] ?? null };
+  return {
+    obterArquivo: () => entrada.files[0] ?? null,
+    limpar,
+  };
 }

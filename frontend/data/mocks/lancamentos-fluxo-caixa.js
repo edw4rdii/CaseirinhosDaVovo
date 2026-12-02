@@ -1,5 +1,21 @@
 export const DATA_REFERENCIA_FLUXO_CAIXA = '2026-10-24';
 
+export const CATEGORIAS_POR_TIPO = Object.freeze({
+  entrada: Object.freeze(['Vendas', 'Sinal', 'Outras receitas']),
+  saida: Object.freeze([
+    'Aluguel',
+    'Decoração',
+    'Embalagens',
+    'Energia e água',
+    'Ingredientes',
+    'Internet e telefone',
+    'Manutenção',
+    'Materiais',
+    'Taxas',
+    'Transporte',
+  ]),
+});
+
 export const LANCAMENTOS_FLUXO_CAIXA = Object.freeze([
   { id: 'LC-030', data: '2026-10-24', descricao: 'Venda — Pedido #1044', detalhe: 'Carlos Mendes · Pedido #1044', categoria: 'Vendas', tipo: 'entrada', status: 'a-receber', valor: 480 },
   { id: 'LC-029', data: '2026-10-24', descricao: 'Compra de chocolate e cobertura', detalhe: 'Atacado Sabor · Cartão de crédito', categoria: 'Ingredientes', tipo: 'saida', status: 'a-pagar', valor: 212.5 },
