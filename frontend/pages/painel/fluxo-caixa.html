@@ -35,19 +35,22 @@
           <h1 class="titulo-pagina" id="fluxo-caixa-titulo">Fluxo de Caixa</h1>
           <p>Acompanhe as entradas e saídas da sua loja, filtre por período e confira os lançamentos.</p>
         </div>
-        <div class="painel-fluxo-caixa__adicionar" data-menu-lancamento>
-          <button class="botao botao--primario" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-lancamento" data-adicionar-lancamento>
-            Adicionar lançamento
-          </button>
-          <div class="painel-fluxo-caixa__menu-lancamento" id="menu-lancamento" role="group" aria-label="Tipo de lançamento" hidden>
-            <button type="button" data-novo-lancamento="entrada">
-              <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--entrada" aria-hidden="true">+</span>
-              <span>Nova entrada</span>
+        <div class="painel-fluxo-caixa__acoes">
+          <a class="botao botao--contorno painel-fluxo-caixa__botao-pedidos" href="pedidos.html">Pedidos</a>
+          <div class="painel-fluxo-caixa__adicionar" data-menu-lancamento>
+            <button class="botao botao--primario" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-lancamento" data-adicionar-lancamento>
+              Adicionar lançamento
             </button>
-            <button type="button" data-novo-lancamento="saida">
-              <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--saida" aria-hidden="true">−</span>
-              <span>Nova saída</span>
-            </button>
+            <div class="painel-fluxo-caixa__menu-lancamento" id="menu-lancamento" role="group" aria-label="Tipo de lançamento" hidden>
+              <button type="button" data-novo-lancamento="entrada">
+                <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--entrada" aria-hidden="true">+</span>
+                <span>Nova entrada</span>
+              </button>
+              <button type="button" data-novo-lancamento="saida">
+                <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--saida" aria-hidden="true">−</span>
+                <span>Nova saída</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>

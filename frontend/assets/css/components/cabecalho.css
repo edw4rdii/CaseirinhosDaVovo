@@ -146,8 +146,108 @@
   margin-block: 0;
 }
 
+.cabecalho--painel {
+  border-bottom-color: var(--cor-marrom);
+}
+
+.cabecalho--painel .cabecalho__conteudo {
+  justify-content: space-between;
+  max-width: calc(var(--largura-conteudo) + 2 * var(--espaco-4));
+  min-height: 95px;
+  padding-block: var(--espaco-2);
+}
+
+.cabecalho--painel .cabecalho__logo {
+  width: auto;
+  height: 67px;
+  margin: 0;
+}
+
+.painel-topo__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-subtitulo);
+  font-weight: var(--fonte-peso-bold);
+  line-height: 26px;
+}
+
+.painel-topo__acoes,
+.painel-topo__links {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-6);
+}
+
+.painel-topo__novos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 6px 14px 6px var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-branco);
+  color: var(--cor-marrom);
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.painel-topo__novos::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--cor-desconto);
+  content: '';
+}
+
 .cabecalho__voltar {
   display: inline-flex;
   align-items: center;
   gap: var(--espaco-1);
+}
+
+@media (max-width: 600px) {
+  .cabecalho--painel .cabecalho__conteudo {
+    align-items: center;
+    gap: var(--espaco-3);
+    min-height: 0;
+    padding-block: var(--espaco-3);
+  }
+
+  .painel-topo__marca {
+    flex-direction: column;
+    gap: 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .cabecalho--painel .cabecalho__logo {
+    height: 108px;
+  }
+
+  .painel-topo__acoes {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--espaco-2);
+  }
+
+  .painel-topo__novos {
+    padding: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: var(--fonte-peso-regular);
+  }
+
+  .painel-topo__novos::before {
+    display: none;
+  }
+
+  .painel-topo__links {
+    gap: var(--espaco-2);
+  }
+
+  .painel-topo__links .link {
+    font-size: 14px;
+  }
 }
