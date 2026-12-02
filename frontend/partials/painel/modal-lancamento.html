@@ -14,33 +14,39 @@
     </header>
 
     <form class="modal-lancamento__formulario" novalidate data-modal-lancamento-formulario>
-      <div class="campo modal-lancamento__campo">
+      <p class="modal-lancamento__erro oculto" role="alert" data-modal-lancamento-erro></p>
+
+      <div class="campo modal-lancamento__campo" data-campo="descricao">
         <label class="campo__rotulo" for="modal-lancamento-descricao">Descrição <span aria-hidden="true">*</span></label>
-        <input class="campo__input" id="modal-lancamento-descricao" type="text" placeholder="Ex.: Venda do pedido #1045" data-modal-lancamento-descricao />
+        <input class="campo__input" id="modal-lancamento-descricao" name="descricao" type="text" placeholder="Ex.: Venda do pedido #1045" required data-modal-lancamento-descricao />
+        <p class="campo__mensagem oculto" aria-live="polite" data-campo-mensagem></p>
       </div>
 
       <div class="modal-lancamento__grade">
-        <div class="campo modal-lancamento__campo">
+        <div class="campo modal-lancamento__campo" data-campo="valor">
           <label class="campo__rotulo" for="modal-lancamento-valor">Valor <span aria-hidden="true">*</span></label>
-          <input class="campo__input" id="modal-lancamento-valor" type="text" inputmode="decimal" placeholder="R$ 0,00" data-modal-lancamento-valor />
+          <input class="campo__input" id="modal-lancamento-valor" name="valor" type="text" inputmode="decimal" placeholder="R$ 0,00" required data-modal-lancamento-valor />
+          <p class="campo__mensagem oculto" aria-live="polite" data-campo-mensagem></p>
         </div>
-        <div class="campo modal-lancamento__campo">
+        <div class="campo modal-lancamento__campo" data-campo="data">
           <label class="campo__rotulo" for="modal-lancamento-data">Data <span aria-hidden="true">*</span></label>
           <div class="campo__controle">
-            <input class="campo__input campo__input--data-hora" id="modal-lancamento-data" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" data-modal-lancamento-data />
+            <input class="campo__input campo__input--data-hora" id="modal-lancamento-data" name="data" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" required data-modal-lancamento-data />
             <input class="campo__seletor-nativo" type="date" lang="pt-BR" data-modal-lancamento-calendario tabindex="-1" aria-hidden="true" />
             <svg class="campo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
           </div>
+          <p class="campo__mensagem oculto" aria-live="polite" data-campo-mensagem></p>
         </div>
-        <div class="campo modal-lancamento__campo">
+        <div class="campo modal-lancamento__campo" data-campo="categoria">
           <label class="campo__rotulo" for="modal-lancamento-categoria">Categoria <span aria-hidden="true">*</span></label>
-          <select class="campo__input campo__input--select" id="modal-lancamento-categoria" data-modal-lancamento-categoria>
+          <select class="campo__input campo__input--select" id="modal-lancamento-categoria" name="categoria" required data-modal-lancamento-categoria>
             <option value="">Selecione</option>
           </select>
+          <p class="campo__mensagem oculto" aria-live="polite" data-campo-mensagem></p>
         </div>
-        <div class="campo modal-lancamento__campo">
+        <div class="campo modal-lancamento__campo" data-campo="pagamento">
           <label class="campo__rotulo" for="modal-lancamento-pagamento">Forma de pagamento <span aria-hidden="true">*</span></label>
-          <select class="campo__input campo__input--select" id="modal-lancamento-pagamento" data-modal-lancamento-pagamento>
+          <select class="campo__input campo__input--select" id="modal-lancamento-pagamento" name="pagamento" required data-modal-lancamento-pagamento>
             <option value="">Selecione</option>
             <option value="dinheiro">Dinheiro</option>
             <option value="pix">Pix</option>
@@ -50,14 +56,15 @@
             <option value="transferencia">Transferência bancária</option>
             <option value="debito-automatico">Débito automático</option>
           </select>
+          <p class="campo__mensagem oculto" aria-live="polite" data-campo-mensagem></p>
         </div>
       </div>
 
-      <fieldset class="modal-lancamento__situacao">
+      <fieldset class="modal-lancamento__situacao" data-campo="situacao">
         <legend>Situação</legend>
         <div class="modal-lancamento__opcoes-situacao" data-modal-lancamento-situacao>
           <label class="opcao modal-lancamento__opcao">
-            <input class="sr-only" type="radio" name="modal-lancamento-situacao" value="pago" checked />
+            <input class="sr-only" type="radio" name="modal-lancamento-situacao" value="pago" required checked />
             <span class="opcao__titulo" data-situacao-pago>Recebido</span>
             <span class="opcao__detalhe" data-situacao-pago-ajuda>O dinheiro já entrou no caixa</span>
           </label>
@@ -67,6 +74,7 @@
             <span class="opcao__detalhe" data-situacao-pendente-ajuda>Será recebido em outra data</span>
           </label>
         </div>
+        <p class="campo__mensagem oculto" aria-live="polite" data-campo-mensagem></p>
       </fieldset>
 
       <div class="modal-lancamento__recorrencia" data-modal-lancamento-recorrencia hidden>
@@ -78,7 +86,7 @@
         <p>Repetir todo ciclo mensal.</p>
       </div>
 
-      <div class="campo modal-lancamento__comprovante" data-modal-lancamento-comprovante data-upload>
+      <div class="campo modal-lancamento__comprovante" data-campo="comprovante" data-modal-lancamento-comprovante data-upload>
         <label class="campo__rotulo" for="modal-lancamento-comprovante">Comprovante (opcional)</label>
         <input class="upload__entrada sr-only" id="modal-lancamento-comprovante" type="file" accept="image/jpeg,image/png" data-upload-input />
         <label class="upload__area" for="modal-lancamento-comprovante" data-upload-area>
@@ -96,7 +104,7 @@
           </span>
           <button class="upload__remover" type="button" data-upload-remover>Remover</button>
         </div>
-        <p class="campo__mensagem oculto" aria-live="polite" data-upload-mensagem></p>
+        <p class="campo__mensagem oculto" aria-live="polite" data-upload-mensagem data-campo-mensagem></p>
       </div>
 
       <div class="campo modal-lancamento__observacao">
@@ -107,7 +115,7 @@
 
       <footer class="modal-lancamento__acoes">
         <button class="botao botao--contorno modal-lancamento__cancelar" type="button" data-modal-lancamento-cancelar>Cancelar</button>
-        <button class="botao botao--primario modal-lancamento__salvar" type="submit" disabled title="Disponível na próxima etapa de validação" data-modal-lancamento-salvar>Salvar entrada</button>
+        <button class="botao botao--primario modal-lancamento__salvar" type="submit" data-modal-lancamento-salvar>Salvar entrada</button>
       </footer>
     </form>
   </div>

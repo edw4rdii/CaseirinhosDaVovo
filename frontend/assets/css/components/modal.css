@@ -493,6 +493,16 @@
   gap: var(--espaco-4);
 }
 
+.modal-lancamento__erro:not(.oculto) {
+  padding: 10px 12px;
+  border: var(--borda-fina) solid var(--cor-erro);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+  font-size: 11px;
+  line-height: 16px;
+}
+
 .modal-lancamento__campo {
   gap: 5px;
 }
@@ -571,6 +581,11 @@
 .modal-lancamento__opcao .opcao__detalhe {
   font-size: 10px;
   line-height: 14px;
+}
+
+.modal-lancamento__situacao.campo--erro .modal-lancamento__opcao,
+.modal-lancamento__comprovante.campo--erro .upload__area {
+  border-color: var(--cor-erro);
 }
 
 .modal-lancamento__recorrencia[hidden] {
