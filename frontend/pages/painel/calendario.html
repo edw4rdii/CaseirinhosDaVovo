@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel da loja | Calendário de entregas</title>
+    <link rel="stylesheet" href="../../assets/css/base/tokens.css" />
+    <link rel="stylesheet" href="../../assets/css/base/reset.css" />
+    <link rel="stylesheet" href="../../assets/css/base/typography.css" />
+    <link rel="stylesheet" href="../../assets/css/base/layout.css" />
+    <link rel="stylesheet" href="../../assets/css/base/utilities.css" />
+    <link rel="stylesheet" href="../../assets/css/base/responsive.css" />
+    <link rel="stylesheet" href="../../assets/css/components/botao.css" />
+    <link rel="stylesheet" href="../../assets/css/components/cabecalho.css" />
+    <link rel="stylesheet" href="../../assets/css/components/rodape.css" />
+    <link rel="stylesheet" href="../../assets/css/pages/painel-pedidos.css" />
+    <link rel="stylesheet" href="../../assets/css/pages/painel-calendario.css" />
+    <script type="module" src="../../assets/js/pages/painel-calendario.js"></script>
+  </head>
+  <body class="pagina-painel-calendario" data-raiz="../../">
+    <div data-parcial="header-painel"></div>
+
+    <main id="conteudo" class="painel-calendario container">
+      <section class="painel-calendario__introducao" aria-labelledby="calendario-titulo">
+        <div class="painel-calendario__titulo">
+          <h1 class="titulo-pagina" id="calendario-titulo">Calendário de entregas</h1>
+          <p>Veja a carga de produção por dia antes de aprovar novos pedidos.</p>
+        </div>
+        <div class="painel-calendario__acoes">
+          <a class="botao botao--contorno" href="pedidos.html">Voltar para a lista</a>
+          <button class="botao botao--contorno" type="button">Imprimir comandas</button>
+        </div>
+      </section>
+
+      <section class="painel-calendario__cartao" aria-label="Calendário mensal de entregas">
+        <div class="painel-calendario__barra">
+          <div class="painel-calendario__navegacao">
+            <button class="painel-calendario__seta" type="button" aria-label="Mês anterior" data-mes-anterior>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
+            </button>
+            <h2 class="painel-calendario__mes" data-mes-titulo>Outubro de 2026</h2>
+            <button class="painel-calendario__seta" type="button" aria-label="Próximo mês" data-mes-proximo>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"></path></svg>
+            </button>
+          </div>
+
+          <ul class="painel-calendario__legenda" aria-label="Legenda de status">
+            <li><span class="painel-calendario__indicador painel-calendario__indicador--pendente" aria-hidden="true"></span>Pendente de aprovação</li>
+            <li><span class="painel-calendario__indicador painel-calendario__indicador--aguardando" aria-hidden="true"></span>Aguardando cliente</li>
+            <li><span class="painel-calendario__indicador painel-calendario__indicador--producao" aria-hidden="true"></span>Em produção</li>
+          </ul>
+        </div>
+
+        <div class="painel-calendario__rolagem">
+          <table class="painel-calendario__tabela">
+            <caption class="sr-only" data-calendario-legenda>Calendário de entregas de outubro de 2026</caption>
+            <thead>
+              <tr>
+                <th scope="col">Domingo</th>
+                <th scope="col">Segunda</th>
+                <th scope="col">Terça</th>
+                <th scope="col">Quarta</th>
+                <th scope="col">Quinta</th>
+                <th scope="col">Sexta</th>
+                <th scope="col">Sábado</th>
+              </tr>
+            </thead>
+            <tbody data-calendario-dias></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div data-parcial="footer-auth"></div>
+  </body>
+</html>
