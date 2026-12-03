@@ -19,7 +19,8 @@
   background-color: var(--cor-marrom);
 }
 
-.etiqueta-status--pendente {
+.etiqueta-status--pendente,
+.etiqueta-status--pedido-pendente {
   background-color: var(--cor-pessego);
 }
 

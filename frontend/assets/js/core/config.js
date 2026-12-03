@@ -1,3 +1,9 @@
+const API_BASE_PRODUCAO = 'https://caseirosdavovo-backend.vercel.app/api';
+const apiBaseConfigurada = globalThis.CASEIRINHOS_CONFIG?.apiBase;
+const apiBaseLocal = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname)
+  ? 'http://localhost:3001/api'
+  : API_BASE_PRODUCAO;
+
 export const CONFIG = Object.freeze({
   moeda: 'BRL',
   localidade: 'pt-BR',
@@ -5,7 +11,9 @@ export const CONFIG = Object.freeze({
   parcelasSemJuros: 6,
   valorMinimoParcela: 5,
   caminhoParciais: '/partials',
-  apiBase: 'https://caseirosdavovo-backend.vercel.app/api',
+  apiBase: typeof apiBaseConfigurada === 'string' && apiBaseConfigurada.trim()
+    ? apiBaseConfigurada.trim().replace(/\/+$/, '')
+    : apiBaseLocal,
   upload: Object.freeze({
     tiposAceitos: ['image/jpeg', 'image/png'],
     tamanhoMaximoBytes: 5 * 1024 * 1024,

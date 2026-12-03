@@ -6,8 +6,16 @@ import rotas from "./routes/index.js";
 import naoEncontrado from "./middlewares/nao-encontrado.middleware.js";
 import tratarErros from "./middlewares/erros.middleware.js";
 
+const corsOrigens = (process.env.CORS_ORIGINS
+  || 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5500,http://127.0.0.1:5500')
+  .split(',')
+  .map((origem) => origem.trim())
+  .filter(Boolean);
+
 const corsOptions = {
-  origin: '*',
+  origin(origem, callback) {
+    callback(null, !origem || corsOrigens.includes(origem));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   optionsSuccessStatus: 200
 };

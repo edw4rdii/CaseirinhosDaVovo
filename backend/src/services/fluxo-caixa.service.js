@@ -1,6 +1,7 @@
 import ErroHttp from "../utils/erro-http.js";
 import * as repositorio from "../repositories/fluxo-caixa.repository.js";
 import { paraDataBR, inicioDoDiaBR, fimDoDiaBR } from "../utils/datas.js";
+import { validarFiltrosFluxoCaixa } from "../validators/fluxo-caixa-query.validator.js";
 
 // Regras de negócio do fluxo de caixa. Não conhece req/res nem o MongoDB direto.
 
@@ -18,11 +19,11 @@ function montarFiltro({ tipo, categoria, dataInicio, dataFim }) {
 }
 
 export async function listar(query) {
-  return repositorio.listar(montarFiltro(query));
+  return repositorio.listar(montarFiltro(validarFiltrosFluxoCaixa(query)));
 }
 
 export async function resumo(query) {
-  const somas = await repositorio.somarPorTipo(montarFiltro(query));
+  const somas = await repositorio.somarPorTipo(montarFiltro(validarFiltrosFluxoCaixa(query)));
   const entradas = somas.find((s) => s._id === "entrada")?.total ?? 0;
   const saidas = somas.find((s) => s._id === "saida")?.total ?? 0;
   return { entradas, saidas, saldo: entradas - saidas };

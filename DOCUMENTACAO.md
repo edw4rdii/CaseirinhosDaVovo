@@ -152,7 +152,7 @@ frontend/
 
 ### 4.2 Esquema dos documentos (proposta)
 
-Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem gravar os campos com estes nomes/tipos. Valores monetários: **[A decidir]** gravar em centavos (inteiro, recomendado — evita erro de ponto flutuante) ou em reais (decimal). Datas: sempre `Date` do Mongo (ISO), nunca string `dd/mm`.
+Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem gravar os campos com estes nomes/tipos. Valores monetários da API e do banco são armazenados em centavos (inteiro), evitando erro de ponto flutuante; a interface exibe reais e deve converter na fronteira do serviço. Datas: sempre `Date` do Mongo (ISO), nunca string `dd/mm`.
 
 ```js
 // usuarios
@@ -174,7 +174,7 @@ Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem 
   _id: ObjectId,
   nome: "Cuca de goiabada",
   descricao: "...",
-  preco: 2500,                      // centavos (ver [A decidir] acima)
+  preco: 2500,                      // centavos (R$ 25,00)
   categoriaId: ObjectId,            // ref. a categorias
   imagemUrl: "/uploads/cuca.jpg",   // ver seção 8
   disponivel: true,
@@ -218,16 +218,16 @@ Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem 
 }
 ```
 
-### 4.3 Constantes de domínio (preencher em `src/constants/`)
+### 4.3 Constantes de domínio
 
-Propostas iniciais — **[A decidir]** os valores finais **com a cliente** (ela conhece o processo de produção real):
+Valores atuais do contrato. A interface pode usar rótulos e identificadores de apresentação diferentes; a conversão deve ocorrer no serviço, sem alterar os valores persistidos:
 
 ```js
 // status-pedido.js — ciclo de vida do pedido (visão do negócio)
-export const STATUS_PEDIDO = ["recebido", "confirmado", "em_producao", "pronto", "entregue", "cancelado"];
+export const STATUS_PEDIDO = ["pendente", "aguardando_cliente", "em_producao", "concluido", "recusado"];
 
 // etapas-producao.js — colunas do Kanban (visão da cozinha)
-export const ETAPAS_PRODUCAO = ["fila", "preparo", "assando", "finalizacao", "pronto"];
+export const ETAPAS_PRODUCAO = ["fila", "massa_feita", "recheado", "decorado", "toques_finais"];
 
 // categorias-fluxo-caixa.js
 export const CATEGORIAS_FLUXO_CAIXA = {
@@ -242,7 +242,19 @@ export const PERFIS = ["admin", "cliente"];
 export const TIPOS_PEDIDO = ["entrega", "retirada"];
 ```
 
-> **[A decidir]** Se `status` e `etapaProducao` serão campos separados (proposta acima) ou um campo só. Separados é mais flexível (ex.: pedido "confirmado" ainda nem entrou na fila do Kanban), mas exige manter os dois coerentes no service.
+`status` e `etapaProducao` são campos separados. Mapeamento dos identificadores apresentados na tela para o contrato:
+
+| Interface | API/banco |
+|---|---|
+| `pendente` | `pendente` |
+| `aguardando-cliente` | `aguardando_cliente` |
+| `producao` | `em_producao` |
+| `concluido` | `concluido` |
+| `recusado` | `recusado` |
+| `massa-feita` | `massa_feita` |
+| `foi-recheado` | `recheado` |
+| `decoracao-feita` | `decorado` |
+| `toques-finais` | `toques_finais` |
 
 ---
 
@@ -423,14 +435,16 @@ Backend — arquivo `backend/.env` (NÃO commitar; já deve estar no `.gitignore
 |---|---|---|
 | `STRING_CONEXAO` | ✅ | String do MongoDB Atlas (`mongodb+srv://...`) |
 | `DB_NAME` | opcional | Nome do banco, se não estiver na string de conexão |
-| `PORT` | opcional | Porta local (padrão 3000) |
+| `PORT` | opcional | Porta local (padrão 3001) |
+| `CORS_ORIGINS` | opcional | Origens do frontend permitidas, separadas por vírgula; definir explicitamente em produção |
 | `SEGREDO_JWT` | futura | Quando o login for implementado |
 
 Exemplo de `.env`:
 
 ```
 STRING_CONEXAO=mongodb+srv://usuario:senha@cluster.mongodb.net/caseirinhos
-PORT=3000
+PORT=3001
+CORS_ORIGINS=http://localhost:3000
 ```
 
 ---
@@ -442,12 +456,15 @@ PORT=3000
 cd backend
 npm install
 # criar o arquivo .env (seção 10)
-npm run dev          # sobe em http://localhost:3000
+npm run dev          # sobe em http://localhost:3001
 # teste rápido (usa o banco): GET http://localhost:3000/api/pedidos
 
 # Frontend
 # é estático: abrir frontend/index.html com a extensão Live Server do VS Code
 # (abrir o arquivo direto no navegador quebra os fetch de partials por CORS de file://)
+# em localhost, a API aponta para http://localhost:3001/api automaticamente.
+# para sobrescrever, definir globalThis.CASEIRINHOS_CONFIG = { apiBase: "..." }
+# antes de carregar os módulos da página.
 ```
 
 ---
@@ -476,9 +493,9 @@ Divisão: os módulos 3, 4 e 5 podem andar em paralelo depois do passo 1, pois c
 | 1 | Escopo do estoque | fora do escopo / módulo próprio / campo `disponivel` | 1.1 |
 | 2 | Bootstrap nas telas novas | adotar / manter CSS próprio | 2 |
 | 3 | Produção: embutida no pedido ou collection própria | recomendação: embutida | 4.1 |
-| 4 | Valores monetários | centavos (int, recomendado) / reais (decimal) | 4.2 |
-| 5 | Valores finais de status/etapas/categorias | validar com a cliente | 4.3 |
-| 6 | `status` e `etapaProducao` separados ou campo único | recomendação: separados | 4.3 |
+| 4 | Valores monetários | Resolvido: centavos inteiros na API/banco; reais na apresentação | 4.2 |
+| 5 | Valores finais de status/etapas | Resolvido provisoriamente conforme os valores atuais do painel; validar com a cliente antes do backend de pedidos | 4.3 |
+| 6 | `status` e `etapaProducao` separados ou campo único | Resolvido: campos separados | 4.3 |
 | 7 | Formato de listas da API | array puro (recomendado) / envelope paginado | 5.1 |
 | 8 | DELETE de pedido | apagar / cancelar (recomendado) | 5.2 |
 | 9 | Lançamento automático no caixa ao entregar pedido | sim (definir gatilho) / não | 5.2 |
@@ -486,7 +503,7 @@ Divisão: os módulos 3, 4 e 5 podem andar em paralelo depois do passo 1, pois c
 | 11 | Calendário: JS puro ou lib | recomendação: JS puro | 6 |
 | 12 | Sessão: JWT ou cookie | recomendação: JWT | 7 |
 | 13 | Hash de senha | recomendação: bcryptjs | 7 |
-| 14 | CORS restrito em produção | sim, antes da entrega | 7 |
+| 14 | CORS restrito em produção | Configurável por `CORS_ORIGINS`; informar a origem do frontend no deploy | 7 |
 | 15 | Imagens em produção | repo (recomendado) / Vercel Blob / Cloudinary | 8 |
 | 16 | Pasta `models/` e arquivos `catalogo*` | código de teste removido (28/11/2026); arquivos mantidos vazios para implementação futura | 3.2 |
 | 17 | Uso de `database/migrations` e `seeds` | seeds de teste são úteis; migrations talvez não | 3.2 |

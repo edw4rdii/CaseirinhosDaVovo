@@ -26,7 +26,14 @@ export async function requisitar(caminho, { metodo = 'GET', corpo, cabecalhos = 
 
   const dados = await resposta.json().catch(() => null);
   if (!resposta.ok) {
-    throw new ErroApi(dados?.mensagem ?? dados?.erro ?? 'Não foi possível concluir a solicitação.', { status: resposta.status });
+    const mensagem = typeof dados?.erro?.mensagem === 'string'
+      ? dados.erro.mensagem
+      : typeof dados?.mensagem === 'string'
+        ? dados.mensagem
+        : typeof dados?.erro === 'string'
+          ? dados.erro
+          : 'Não foi possível concluir a solicitação.';
+    throw new ErroApi(mensagem, { status: resposta.status });
   }
   return dados;
 }
