@@ -22,3 +22,28 @@
 .etiqueta-status--pendente {
   background-color: var(--cor-pessego);
 }
+
+.etiqueta-status--pedido-aguardando-cliente {
+  color: var(--cor-info-texto);
+  background-color: var(--cor-info-fundo);
+}
+
+.etiqueta-status--pedido-producao {
+  color: var(--cor-neutro-texto);
+  background-color: var(--cor-neutro-fundo);
+}
+
+.etiqueta-status--pedido-concluido {
+  color: var(--cor-sucesso-texto);
+  background-color: var(--cor-sucesso-fundo);
+}
+
+.etiqueta-status--pedido-recusado {
+  color: var(--cor-erro);
+  background-color: var(--cor-erro-fundo);
+}
+
+.etiqueta-status--pedido-aguardando-cliente::before { background-color: var(--cor-acao); }
+.etiqueta-status--pedido-producao::before { background-color: var(--cor-neutro-texto); }
+.etiqueta-status--pedido-concluido::before { background-color: var(--cor-sucesso); }
+.etiqueta-status--pedido-recusado::before { background-color: var(--cor-erro); }

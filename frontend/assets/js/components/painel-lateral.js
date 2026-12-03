@@ -134,7 +134,25 @@ export function ligarPainelLateral({
     detalhesAtivos = obterDetalhes(pedido, detalhesDemonstrativos);
     selecionar('[data-painel-conteudo]', painel).scrollTop = 0;
     selecionar('[data-detalhe-numero]', painel).textContent = pedido.numero;
-    status.textContent = pedido.status ?? 'Pendente de aprovação';
+    const statusPedido = pedido.status ?? 'pendente';
+    const rotulosStatus = {
+      pendente: 'Pendente de aprovação',
+      'aguardando-cliente': 'Aguardando cliente',
+      producao: 'Em produção',
+      concluido: 'Concluído',
+      recusado: 'Recusado',
+    };
+    status.textContent = rotulosStatus[statusPedido] ?? statusPedido;
+    status.classList.remove(
+      'etiqueta-status--pendente',
+      'etiqueta-status--pedido-aguardando-cliente',
+      'etiqueta-status--pedido-producao',
+      'etiqueta-status--pedido-concluido',
+      'etiqueta-status--pedido-recusado',
+    );
+    status.classList.add(statusPedido === 'pendente' ? 'etiqueta-status--pendente' : `etiqueta-status--pedido-${statusPedido}`);
+    const acoesPedido = selecionar('.painel-lateral__acoes', painel);
+    if (acoesPedido) acoesPedido.hidden = statusPedido !== 'pendente';
     selecionar('[data-detalhe-tipo]', painel).textContent = pedido.tipo;
     selecionar('[data-detalhe-recebido]', painel).textContent = detalhesAtivos.recebidoEm;
     selecionar('[data-detalhe-cliente]', painel).textContent = pedido.cliente;

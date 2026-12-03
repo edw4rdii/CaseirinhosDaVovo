@@ -10,7 +10,7 @@ function gerarMensagem(pedido) {
   return `Olá, ${primeiroNome}! Infelizmente não conseguiremos atender seu pedido. Podemos combinar uma nova data?`;
 }
 
-export function ligarModalRecusarPedido({ aoVoltar }) {
+export function ligarModalRecusarPedido({ aoVoltar, aoConfirmar }) {
   const modal = selecionar('[data-modal-recusar-pedido]');
   const painel = selecionar('[data-painel-lateral]');
   if (!modal || !painel) throw new Error('Não foi possível inicializar o modal de recusa do pedido.');
@@ -20,6 +20,7 @@ export function ligarModalRecusarPedido({ aoVoltar }) {
   const mensagem = selecionar('[data-modal-recusar-mensagem]', modal);
   const contador = selecionar('[data-modal-recusar-contador]', modal);
   const proporData = selecionar('[data-modal-recusar-propor-data]', modal);
+  const erroConfirmacao = selecionar('[data-modal-recusar-erro]', modal);
   const camposDataHora = selecionar('[data-modal-recusar-data-hora]', modal);
   const data = selecionar('[data-modal-recusar-data]', modal);
   const campoData = selecionar('[data-campo-data]', modal);
@@ -32,10 +33,11 @@ export function ligarModalRecusarPedido({ aoVoltar }) {
   let pedidoAtual;
   let tentouConfirmar = false;
 
-  if (!motivo || !campoMotivo || !mensagem || !contador || !proporData
+  if (!motivo || !campoMotivo || !mensagem || !contador || !proporData || !erroConfirmacao
     || !camposDataHora || !data || !campoData || !horario) {
     throw new Error('O formulário de recusa do pedido está incompleto.');
   }
+  if (typeof aoConfirmar !== 'function') throw new Error('A confirmação da recusa do pedido não foi configurada.');
 
   function atualizarContador() {
     contador.textContent = String(mensagem.value.length);
@@ -87,6 +89,8 @@ export function ligarModalRecusarPedido({ aoVoltar }) {
     limparErroCampo(campoData);
     mostrarCamposDataHora();
     atualizarContador();
+    erroConfirmacao.textContent = '';
+    erroConfirmacao.classList.add('oculto');
     if (tentouConfirmar) validar();
   }
 
@@ -161,6 +165,24 @@ export function ligarModalRecusarPedido({ aoVoltar }) {
       if (!valido) {
         if (!motivo.value) motivo.focus();
         else data.focus();
+        return;
+      }
+
+      try {
+        aoConfirmar({
+          pedido: { ...pedidoAtual },
+          motivo: motivo.value,
+          mensagem: mensagem.value.trim(),
+          proporData: proporData.checked,
+          data: data.value,
+          horario: horario.value,
+        });
+        fechar();
+      } catch (falha) {
+        erroConfirmacao.textContent = falha instanceof Error
+          ? falha.message
+          : 'Não foi possível registrar a recusa do pedido.';
+        erroConfirmacao.classList.remove('oculto');
       }
     }
   });

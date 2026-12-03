@@ -22,7 +22,7 @@ function atualizarValoresMensagem(mensagem, mensagemAnterior, mensagemAtual) {
   return resultado;
 }
 
-export function ligarModalEnviarOrcamento({ aoVoltar }) {
+export function ligarModalEnviarOrcamento({ aoVoltar, aoEnviar }) {
   const modal = selecionar('[data-modal-enviar-orcamento]');
   const painel = selecionar('[data-painel-lateral]');
   if (!modal || !painel) throw new Error('Não foi possível inicializar o modal de envio de orçamento.');
@@ -34,11 +34,18 @@ export function ligarModalEnviarOrcamento({ aoVoltar }) {
   const total = selecionar('[data-modal-total]', modal);
   const mensagem = selecionar('[data-modal-mensagem]', modal);
   const contador = selecionar('[data-modal-contador]', modal);
+  const erroEnvio = selecionar('[data-modal-erro]', modal);
   const mensagensEditadas = new Map();
   let overflowAnterior;
   let pedidoAtual;
+  let orcamentoAtual;
   let mensagemGeradaAtual = '';
   let voltarAosDetalhes = false;
+
+  if (!descricao || !descricaoBase || !valorBase || !adicionais || !total || !mensagem
+    || !contador || !erroEnvio || typeof aoEnviar !== 'function') {
+    throw new Error('O modal de envio de orçamento está incompleto.');
+  }
 
   function atualizarContador() {
     contador.textContent = String(mensagem.value.length);
@@ -46,6 +53,9 @@ export function ligarModalEnviarOrcamento({ aoVoltar }) {
 
   function preencher(dados) {
     pedidoAtual = dados.pedido;
+    orcamentoAtual = dados.orcamento;
+    erroEnvio.textContent = '';
+    erroEnvio.classList.add('oculto');
     descricao.textContent = `Você está enviando o orçamento do pedido nº ${pedidoAtual.numero} para ${pedidoAtual.cliente}.`;
     descricaoBase.textContent = dados.orcamento.descricaoBase;
     valorBase.textContent = dados.orcamento.valorBase == null
@@ -103,6 +113,30 @@ export function ligarModalEnviarOrcamento({ aoVoltar }) {
     if (evento.target.closest('[data-modal-voltar]')) {
       voltarAosDetalhes = true;
       modal.close();
+      return;
+    }
+
+    if (evento.target.closest('[data-modal-aprovar]')) {
+      try {
+        const telefone = String(pedidoAtual.telefone ?? '').replace(/\D/g, '');
+        if (telefone.length < 10 || telefone.length > 13) {
+          throw new Error('O telefone deste pedido não permite abrir uma conversa no WhatsApp.');
+        }
+        aoEnviar({
+          pedido: { ...pedidoAtual },
+          orcamento: orcamentoAtual,
+          mensagem: mensagem.value.trim(),
+        });
+        const telefoneWhatsApp = telefone.length <= 11 ? `55${telefone}` : telefone;
+        const urlWhatsApp = `https://wa.me/${telefoneWhatsApp}?text=${encodeURIComponent(mensagem.value.trim())}`;
+        window.open(urlWhatsApp, '_blank', 'noopener,noreferrer');
+        modal.close();
+      } catch (erro) {
+        erroEnvio.textContent = erro instanceof Error
+          ? erro.message
+          : 'Não foi possível enviar o orçamento.';
+        erroEnvio.classList.remove('oculto');
+      }
     }
   });
 

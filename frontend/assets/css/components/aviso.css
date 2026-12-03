@@ -39,3 +39,32 @@
   background-color: var(--cor-aviso-fundo);
   border-color: var(--cor-desconto);
 }
+
+.aviso__fechar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -2px 0 -2px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-marrom);
+  cursor: pointer;
+}
+
+.aviso__fechar:hover {
+  background-color: var(--cor-neutro-fundo);
+}
+
+.aviso__fechar svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}

@@ -41,23 +41,34 @@
           <button class="botao botao--contorno painel-pedidos__botao" type="button">Imprimir comandas</button>
         </div>
       </section>
+      <p class="aviso oculto" role="status" aria-live="polite" data-pedidos-feedback data-notificacao>
+        <span data-pedidos-feedback-texto></span>
+        <button class="aviso__fechar" type="button" aria-label="Fechar notificação" data-notificacao-fechar>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </p>
 
-      <p class="aviso aviso--atencao painel-pedidos__aviso">Há 1 pedido com entrega em até 3 dias. Responda primeiro o pedido #1044.</p>
+      <p class="aviso aviso--atencao painel-pedidos__aviso" data-notificacao>
+        <span>Há 1 pedido com entrega em até 3 dias. Responda primeiro o pedido #1044.</span>
+        <button class="aviso__fechar" type="button" aria-label="Fechar aviso de prazo dos pedidos" data-notificacao-fechar>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+      </p>
 
       <section class="painel-pedidos__indicadores" aria-label="Resumo dos pedidos" data-pedidos-indicadores>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Pendentes de aprovação</h2>
-          <p class="cartao-resumo__valor">3</p>
-          <p class="cartao-resumo__detalhe">1 com entrega em até 3 dias</p>
+          <p class="cartao-resumo__valor" data-pedidos-contagem-status="pendente">3</p>
+          <p class="cartao-resumo__detalhe"><span data-pedidos-pendentes-urgentes>1</span> com entrega em até 3 dias</p>
         </article>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Aguardando cliente</h2>
-          <p class="cartao-resumo__valor">2</p>
+          <p class="cartao-resumo__valor" data-pedidos-contagem-status="aguardando-cliente">0</p>
           <p class="cartao-resumo__detalhe">Orçamentos enviados</p>
         </article>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Em produção</h2>
-          <p class="cartao-resumo__valor">4</p>
+          <p class="cartao-resumo__valor" data-pedidos-contagem-status="producao">4</p>
           <p class="cartao-resumo__detalhe">2 para amanhã</p>
         </article>
         <article class="cartao-resumo">
@@ -70,11 +81,11 @@
       <section class="painel-pedidos__lista" id="pedidos" aria-label="Lista de pedidos">
         <div class="painel-pedidos__barra">
           <div class="abas" role="group" aria-label="Selecionar situação" data-abas>
-            <button class="aba" type="button" aria-pressed="true" data-aba>Pendentes <span class="aba__contador">3</span></button>
-            <button class="aba" type="button" aria-pressed="false" data-aba>Aguardando cliente <span class="aba__contador">2</span></button>
-            <button class="aba" type="button" aria-pressed="false" data-aba="producao">Em produção <span class="aba__contador">4</span></button>
-            <button class="aba" type="button" aria-pressed="false" data-aba>Concluídos <span class="aba__contador">18</span></button>
-            <button class="aba" type="button" aria-pressed="false" data-aba>Recusados <span class="aba__contador">2</span></button>
+            <button class="aba" type="button" aria-pressed="true" data-aba="pendente">Pendentes <span class="aba__contador" data-pedidos-contagem-status="pendente">3</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba="aguardando-cliente">Aguardando cliente <span class="aba__contador" data-pedidos-contagem-status="aguardando-cliente">0</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba="producao">Em produção <span class="aba__contador" data-pedidos-contagem-status="producao">4</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba="concluido">Concluídos <span class="aba__contador" data-pedidos-contagem-status="concluido">0</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba="recusado">Recusados <span class="aba__contador" data-pedidos-contagem-status="recusado">0</span></button>
           </div>
 
           <div class="painel-pedidos__filtros">
@@ -93,7 +104,7 @@
         <div data-pedidos-conteudo>
           <div class="painel-pedidos__tabela-rolagem">
             <table class="painel-pedidos__tabela">
-              <caption class="sr-only">Pedidos pendentes de aprovação</caption>
+              <caption class="sr-only" data-pedidos-caption>Pedidos pendentes de aprovação</caption>
               <thead>
                 <tr>
                   <th scope="col">Pedido</th>
