@@ -6,12 +6,12 @@ import {
   controllerProdutoUpdate,
   controllerProdutoDelete
 } from "../controllers/produto.controller.js";
-import { validarProduto } from "../validators/produto.validator.js";
+import { validarProduto, validarFiltrosProduto } from "../validators/produto.validator.js";
 import { validarId } from "../middlewares/validacao.middleware.js";
 
 const router = Router();
 
-router.get("/", controllerProduto);                                       // GET    /api/produtos
+router.get("/", validarFiltrosProduto, controllerProduto);                // GET    /api/produtos
 router.get("/:id", validarId, controllerProdutoPorId);                    // GET    /api/produtos/:id
 router.post("/", validarProduto, controllerProdutoPost);                  // POST   /api/produtos
 router.put("/:id", validarId, validarProduto, controllerProdutoUpdate);   // PUT    /api/produtos/:id

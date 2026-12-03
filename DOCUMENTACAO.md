@@ -39,7 +39,7 @@ Somente tecnologias vistas em sala, com possíveis extensões pontuais:
 | Frontend | HTML, CSS e JS **puros** | Sem framework. Componentes/partials carregados via JS (`assets/js/core/partials.js`) |
 | Frontend (estilo) | CSS próprio com tokens | Bootstrap é permitido, mas o projeto hoje usa CSS próprio (`assets/css/base/tokens.css`). **[A decidir]** adotar Bootstrap em telas novas ou manter 100% CSS próprio |
 | Backend | Node.js (>= 18) + Express 4 | ES Modules (`"type": "module"`) |
-| Upload | Multer / express-form-data | Já estão nas dependências |
+| Upload | — | Ainda não implementado (seção 8). `multer` e `express-form-data` foram removidos por não estarem em uso; a API recebe só JSON |
 | Banco | MongoDB (driver nativo `mongodb`) | Cluster no **MongoDB Atlas**. Sem Mongoose — acesso direto às collections |
 | Deploy | Vercel (frontend e backend separados) | Cada pasta tem seu `vercel.json` |
 
@@ -108,7 +108,7 @@ backend/
 │   ├── services/          # (vazios)
 │   ├── utils/             # (vazios) async-handler, datas, erro-http, moeda
 │   └── validators/        # (vazios)
-└── uploads/               # destino do multer em dev (ver seção 8)
+└── uploads/               # sem uso no momento (ver seção 8)
 
 frontend/
 ├── index.html             # home / vitrine
@@ -184,23 +184,33 @@ Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem 
 // pedidos
 {
   _id: ObjectId,
-  codigo: "PED-0042",               // código curto p/ a cliente citar no WhatsApp
+  numero: 1044,                     // exibido como "#1044"; gerado por contador atômico (collection "contadores")
   cliente: {                        // embutido — cliente pode não ter cadastro
     nome: "João",
     telefone: "(45) 98888-8888"
   },
+  // O pedido tem OU itens do catálogo OU uma encomenda (nunca os dois):
   itens: [
     { produtoId: ObjectId, nome: "Cuca de goiabada", precoUnitario: 2500, quantidade: 2 }
-    // nome/preço copiados no momento do pedido (se o produto mudar depois, o pedido não muda)
+    // nome/preço copiados do catálogo no momento do pedido (se o produto mudar depois, o pedido não muda)
+    // item avulso (produtoId: null, com preço) só pode ser criado pelo painel
   ],
-  total: 5000,
+  encomenda: {                      // bolo sob encomenda (encomenda.html); null quando o pedido é de itens
+    tamanho: "2 kg", sabor: "Chocolate", recheio: "Brigadeiro com morango",
+    tema: "Unicórnio", mensagem: "Parabéns, Ana!", descricao: "...", restricoes: "Sem amendoim",
+    fotoUrl: ""                     // vazio até a decisão de upload (seção 8)
+  },
+  total: 13000 | null,              // itens: calculado no servidor; encomenda: null ("a confirmar") até o orçamento
+  orcamento: { valor: 13000, mensagem: "...", enviadoEm: Date } | null,              // ao ir para aguardando_cliente
+  recusa: { motivo: "...", mensagem: "...", novaDataProposta: Date | null, recusadoEm: Date } | null,
   observacoes: "Sem cobertura",
   tipo: "entrega" | "retirada",     // constants/tipos-pedido.js
-  dataEntrega: Date,                // usada pelo calendário
-  endereco: { ... },                // só se tipo === "entrega" — [A decidir] campos
-  status: "recebido",               // ver 4.3
-  etapaProducao: "fila",            // ver 4.3 (coluna do Kanban)
-  origem: "loja" | "painel",        // veio do site ou foi digitado pela dona
+  dataEntrega: Date,                // data e horário; usada pelo calendário e pelo painel
+  endereco: { rua, numero, bairro, complemento } | null,  // só se tipo === "entrega"
+  status: "pendente",               // ver 4.3
+  etapaProducao: "fila" | null,     // ver 4.3 — só tem valor depois de entrar em produção
+  origem: "loja" | "painel",        // definida pela rota usada (POST /api/pedidos ou /api/pedidos/painel), nunca pelo corpo
+  concluidoEm: Date,                // só quando concluído
   criadoEm: Date,
   atualizadoEm: Date
 }
@@ -211,8 +221,8 @@ Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem 
   tipo: "entrada" | "saida",
   valor: 5000,                      // sempre positivo; o tipo diz o sinal
   categoria: "venda",               // constants/categorias-fluxo-caixa.js
-  descricao: "Pedido PED-0042",
-  pedidoId: ObjectId | null,        // preenchido quando o lançamento vem de um pedido
+  descricao: "Pedido #1044",
+  pedidoId: ObjectId | null,        // preenchido quando o lançamento vem de um pedido (não pode ser editado nem removido à mão)
   data: Date,
   criadoEm: Date
 }
@@ -242,6 +252,13 @@ export const PERFIS = ["admin", "cliente"];
 export const TIPOS_PEDIDO = ["entrega", "retirada"];
 ```
 
+Transições de status permitidas (`TRANSICOES_STATUS` em `status-pedido.js`; qualquer outra responde 400):
+
+```
+pendente ──(orçamento enviado)──► aguardando_cliente ──(cliente confirmou)──► em_producao ──► concluido
+   └──────────────────────────► recusado ◄──────────────┘ (cliente desistiu)
+```
+
 `status` e `etapaProducao` são campos separados. Mapeamento dos identificadores apresentados na tela para o contrato:
 
 | Interface | API/banco |
@@ -265,7 +282,8 @@ export const TIPOS_PEDIDO = ["entrega", "retirada"];
 - Prefixo: **todas** as rotas de negócio sob `/api` (ex.: `GET /api/pedidos`). Registrar tudo no `src/routes/index.js` e ele no `app.js`.
 - JSON em tudo (`Content-Type: application/json`), exceto upload (multipart).
 - Nomes de recurso no **plural, em português, kebab-case**: `/api/pedidos`, `/api/fluxo-caixa`.
-- Códigos HTTP: `200` OK, `201` criado, `204` deletado sem corpo, `400` dados inválidos, `401` não autenticado, `403` sem permissão, `404` não encontrado, `500` erro interno.
+- Códigos HTTP: `200` OK, `201` criado, `204` deletado sem corpo, `400` dados inválidos, `401` não autenticado, `403` sem permissão, `404` não encontrado, `409` conflito (o registro foi alterado por outra requisição — recarregar e tentar de novo), `500` erro interno.
+- **Filtros por query string**: só os campos documentados e só texto simples. Qualquer outro campo, ou formatos como `?status[$ne]=x`, responde `400` (impede que a URL injete operadores do MongoDB na consulta — `utils/query.js`).
 - **Formato de erro padronizado** (produzido pelo `erros.middleware.js` + classe `ErroHttp` de `utils/erro-http.js`):
 
 ```json
@@ -280,13 +298,42 @@ export const TIPOS_PEDIDO = ["entrega", "retirada"];
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `GET` | `/api/pedidos` | Lista pedidos. Filtros via query: `?status=`, `?dataInicio=&dataFim=` (calendário usa isso) |
+| `GET` | `/api/pedidos` | Lista pedidos. Filtros via query: `?status=`, `?dataInicio=&dataFim=` (AAAA-MM-DD; calendário usa isso) |
 | `GET` | `/api/pedidos/:id` | Detalhe de um pedido |
-| `POST` | `/api/pedidos` | Cria pedido (usado pela loja **e** pelo painel) |
-| `PUT` | `/api/pedidos/:id` | Edita dados do pedido |
-| `PATCH` | `/api/pedidos/:id/status` | Muda só o status (body: `{ "status": "confirmado" }`) |
-| `PATCH` | `/api/pedidos/:id/etapa` | Move o card no Kanban (body: `{ "etapa": "preparo" }`) |
-| `DELETE` | `/api/pedidos/:id` | **[A decidir]** apagar de verdade ou apenas `status: "cancelado"` (recomendado: cancelar, para não perder histórico do financeiro) |
+| `POST` | `/api/pedidos` | Cria pedido **pela loja** (`origem: "loja"`): só itens do catálogo **ou** encomenda |
+| `POST` | `/api/pedidos/painel` | Cria pedido **pelo painel** (`origem: "painel"`): aceita também item avulso com preço. Proteger com login (seção 7) |
+| `PUT` | `/api/pedidos/:id` | Edita dados do pedido (painel). Depois do orçamento, o total não é recalculado |
+| `PATCH` | `/api/pedidos/:id/status` | Muda o status seguindo as transições da seção 4.3. Ver corpos abaixo |
+| `PATCH` | `/api/pedidos/:id/etapa` | Move o card no Kanban (body: `{ "etapa": "recheado" }`). Só para pedidos `em_producao` |
+
+Não existe `DELETE` de pedido: pedido não é apagado (mantém o histórico). Recusar é uma mudança de status com motivo.
+
+Corpo do `POST` (loja):
+
+```json
+{
+  "cliente": { "nome": "Maria da Silva", "telefone": "(45) 99999-8888" },
+  "tipo": "retirada",
+  "dataEntrega": "2026-12-14T14:00",
+  "itens": [{ "produtoId": "<id>", "quantidade": 2 }]
+}
+```
+
+ou, para bolo sob encomenda, `encomenda` no lugar de `itens` (o total fica `null` até o orçamento):
+
+```json
+"encomenda": { "tamanho": "2 kg", "sabor": "Chocolate", "recheio": "Brigadeiro com morango",
+               "tema": "Unicórnio", "mensagem": "Parabéns!", "descricao": "...", "restricoes": "Sem amendoim" }
+```
+
+Corpos do `PATCH /status`:
+
+| Novo status | Corpo | Efeito |
+|---|---|---|
+| `aguardando_cliente` | `{ "status": "aguardando_cliente", "orcamento": { "valor": 13000, "mensagem": "..." } }` | Grava o orçamento; `total` passa a ser `orcamento.valor` |
+| `em_producao` | `{ "status": "em_producao" }` | Card entra na primeira coluna do Kanban (`fila`) |
+| `concluido` | `{ "status": "concluido" }` | Cria **uma** entrada no fluxo de caixa (`categoria: "venda"`, `pedidoId`). Se o lançamento falhar, a conclusão é desfeita |
+| `recusado` | `{ "status": "recusado", "recusa": { "motivo": "...", "mensagem": "...", "novaDataProposta": "2026-12-20T10:00" } }` | Grava o motivo (obrigatório) e a nova data sugerida (opcional) |
 
 #### Financeiro — prioridade ALTA (`fluxo-caixa.routes.js`)
 
@@ -296,9 +343,9 @@ export const TIPOS_PEDIDO = ["entrega", "retirada"];
 | `GET` | `/api/fluxo-caixa/resumo` | Totais do período: entradas, saídas, saldo (para os cards do painel) |
 | `POST` | `/api/fluxo-caixa` | Cria lançamento manual |
 | `PUT` | `/api/fluxo-caixa/:id` | Edita lançamento |
-| `DELETE` | `/api/fluxo-caixa/:id` | Remove lançamento |
+| `DELETE` | `/api/fluxo-caixa/:id` | Remove lançamento manual |
 
-> **[A decidir]** Lançamento automático: quando um pedido vira `entregue` (ou `pronto`?), o service de pedidos cria uma `entrada` no fluxo de caixa com `pedidoId` preenchido? Recomendado, mas precisa definir o gatilho e o que acontece se o pedido for cancelado depois.
+> **Decidido:** ao concluir um pedido, o `pedido.service` chama `fluxoCaixaService.registrarEntradaDePedido` (service chama service, não a rota HTTP). A entrada não é duplicada (uma por `pedidoId`). Lançamentos com `pedidoId` não podem ser editados nem removidos manualmente (`400`). Como `concluido` é status final, o pedido não pode ser recusado depois.
 
 #### Produção / Kanban — prioridade ALTA (`producao.routes.js`)
 
@@ -306,8 +353,8 @@ Se a produção ficar dentro do pedido (proposta da seção 4.1), este módulo q
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `GET` | `/api/producao/kanban` | Pedidos ativos agrupados por etapa: `{ "fila": [...], "preparo": [...] }` |
-| `GET` | `/api/producao/painel` | Números da visão geral (qtd. por etapa, entregas do dia…) — **[A decidir]** o que exatamente o painel mostra |
+| `GET` | `/api/producao/kanban` | Pedidos `em_producao` agrupados por etapa: `{ "fila": [...], "massa_feita": [...], ... }` |
+| `GET` | `/api/producao/painel` | Contadores calculados no banco: `{ "porStatus": {...}, "porEtapa": {...}, "entregas": { "hoje", "amanha", "proximos7Dias" } }` (entregas não contam pedidos recusados; 7 dias = hoje + 6) |
 
 (A movimentação de cards usa `PATCH /api/pedidos/:id/etapa`.)
 
@@ -341,11 +388,12 @@ Se a produção ficar dentro do pedido (proposta da seção 4.1), este módulo q
 
 ```
 1. Cliente monta o pedido em pages/loja/encomenda.html
-2. JS da página chama pedidoService.criar(dados)   → POST /api/pedidos
-3. validacao.middleware + pedido.validator conferem o body (400 se inválido)
-4. pedido.controller → pedido.service:
-     - calcula total no SERVIDOR (nunca confiar no total vindo do front)
-     - gera codigo "PED-00xx", status "recebido", etapa "fila"
+2. JS da página chama pedidoService.criar(dados)   → POST /api/pedidos (com "encomenda")
+3. validarPedidoLoja confere o body (400 se inválido; item avulso não é aceito pela loja)
+4. pedido.controller → pedido.service.criar(dados, "loja"):
+     - itens: preço vem do catálogo e o total é calculado no SERVIDOR
+     - encomenda: total null até o orçamento
+     - gera numero (contador atômico), status "pendente", etapaProducao null
 5. pedido.repository insere na collection pedidos
 6. Resposta 201 com o pedido criado
 7. Front redireciona p/ pedido-enviado.html e monta o link do WhatsApp (seção 9)
@@ -356,7 +404,7 @@ Se a produção ficar dentro do pedido (proposta da seção 4.1), este módulo q
 ## 6. Frontend — integração com a API
 
 - **Toda chamada à API** fica em `assets/js/services/` (um arquivo por recurso: `pedido-service.js`, `produto-service.js`, `fluxo-caixa-service.js`…). As páginas (`assets/js/pages/`) chamam os services, nunca `fetch` direto.
-- A URL base vem de `assets/js/core/config.js` (trocar entre `http://localhost:3000` e a URL da Vercel num lugar só).
+- A URL base vem de `assets/js/core/config.js` (`http://localhost:3001/api` em localhost e a URL da Vercel em produção, num lugar só).
 - Enquanto a API de um módulo não existe, usar `data/mocks/` (como já é feito em `mocks/home.js`) — e **remover o mock** quando o endpoint real ficar pronto.
 - Padrão sugerido de service:
 
@@ -388,6 +436,7 @@ Decisões em aberto — escolher quando o módulo for implementado:
 - **[A decidir] Biblioteca de hash de senha:** `bcryptjs` (JS puro, instala fácil no Windows) é a extensão recomendada. **Nunca** salvar senha em texto puro.
 - **Proteção de rotas:** `autenticacao.middleware.js` (está logado?) + `autorizacao.middleware.js` (é admin?). Regra geral:
   - Loja: `GET /api/produtos`, `GET /api/categorias`, `POST /api/pedidos` → **públicas**
+  - `POST /api/pedidos/painel` (item avulso com preço livre) é a primeira rota a proteger: hoje a separação loja × painel está na rota, mas só o login impede alguém de chamá-la diretamente
   - Painel: todo o resto → **protegidas** (quando o login existir; até lá, deixar aberto e avisar na apresentação)
 - **CORS:** hoje `origin: '*'` em `app.js`. Antes da entrega, restringir à URL do frontend na Vercel (**[A decidir]** manter aberto durante o desenvolvimento).
 - Validar **sempre no backend** (validators), mesmo que o front já valide — o front é só conveniência.
@@ -414,7 +463,7 @@ O módulo `upload.*` do backend só precisa existir de fato se a opção 2 for e
 
 ```js
 const texto = encodeURIComponent(
-  `Olá! Gostaria de fazer um pedido (${pedido.codigo}):\n` +
+  `Olá! Gostaria de fazer um pedido (#${pedido.numero}):\n` +
   pedido.itens.map(i => `• ${i.quantidade}x ${i.nome}`).join("\n") +
   `\nTotal: R$ ${formatarMoeda(pedido.total)}\nEntrega: ${dataFormatada}`
 );
@@ -457,7 +506,7 @@ cd backend
 npm install
 # criar o arquivo .env (seção 10)
 npm run dev          # sobe em http://localhost:3001
-# teste rápido (usa o banco): GET http://localhost:3000/api/pedidos
+# teste rápido (usa o banco): GET http://localhost:3001/api/pedidos
 
 # Frontend
 # é estático: abrir frontend/index.html com a extensão Live Server do VS Code
@@ -497,8 +546,8 @@ Divisão: os módulos 3, 4 e 5 podem andar em paralelo depois do passo 1, pois c
 | 5 | Valores finais de status/etapas | Resolvido provisoriamente conforme os valores atuais do painel; validar com a cliente antes do backend de pedidos | 4.3 |
 | 6 | `status` e `etapaProducao` separados ou campo único | Resolvido: campos separados | 4.3 |
 | 7 | Formato de listas da API | array puro (recomendado) / envelope paginado | 5.1 |
-| 8 | DELETE de pedido | apagar / cancelar (recomendado) | 5.2 |
-| 9 | Lançamento automático no caixa ao entregar pedido | sim (definir gatilho) / não | 5.2 |
+| 8 | ~~DELETE de pedido~~ | **Decidido:** não existe DELETE; recusar é `PATCH /status` com `recusa.motivo` | 5.2 |
+| 9 | ~~Lançamento automático no caixa~~ | **Decidido:** ao `concluido`, uma entrada por pedido | 5.2 |
 | 10 | Kanban: drag-and-drop ou botões | recomendação: botões na v1 | 6 |
 | 11 | Calendário: JS puro ou lib | recomendação: JS puro | 6 |
 | 12 | Sessão: JWT ou cookie | recomendação: JWT | 7 |

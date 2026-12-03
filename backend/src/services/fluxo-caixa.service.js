@@ -60,13 +60,15 @@ export async function atualizar(id, dados) {
   });
 }
 
+// Chamado pelo pedido.service quando um pedido é concluído.
+// Não duplica: se o pedido já tem lançamento, devolve o existente.
 export async function registrarEntradaDePedido(pedido) {
   const agora = new Date();
-  return repositorio.inserir({
+  return repositorio.inserirDoPedidoSeNaoExistir({
     tipo: "entrada",
     valor: pedido.total,
     categoria: "venda",
-    descricao: `Pedido ${pedido.codigo}`,
+    descricao: `Pedido #${pedido.numero}`,
     pedidoId: pedido._id,
     data: agora,
     criadoEm: agora,
@@ -74,6 +76,13 @@ export async function registrarEntradaDePedido(pedido) {
 }
 
 export async function remover(id) {
-  const removido = await repositorio.remover(id);
-  if (!removido) throw new ErroHttp(404, "Lançamento não encontrado");
+  const existente = await repositorio.buscarPorId(id);
+  if (!existente) throw new ErroHttp(404, "Lançamento não encontrado");
+
+  // Mesma regra do atualizar: o que veio de um pedido não é mexido à mão.
+  if (existente.pedidoId) {
+    throw new ErroHttp(400, "Lançamento vinculado a um pedido não pode ser removido manualmente");
+  }
+
+  await repositorio.remover(id);
 }

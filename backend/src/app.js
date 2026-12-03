@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import express from "express";
-import formData from "express-form-data";
 import cors from "cors";
 import rotas from "./routes/index.js";
 import naoEncontrado from "./middlewares/nao-encontrado.middleware.js";
@@ -23,9 +22,9 @@ const corsOptions = {
 const app = express();
 
 app.use(cors(corsOptions));
+// A API recebe só JSON. Upload de arquivos (foto da encomenda) ainda é decisão em aberto
+// (DOCUMENTACAO.md, seção 8): na Vercel não dá para salvar arquivo em pasta local.
 app.use(express.json());
-app.use(formData.format());
-app.use(express.static("uploads"));
 app.use('/api', rotas);
 
 // Sempre por último: 404 para rota inexistente e depois o tratamento de erros.

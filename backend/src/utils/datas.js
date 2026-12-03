@@ -29,5 +29,16 @@ export function dataValida(valor) {
 
 // Dia atual em Brasília no formato AAAA-MM-DD (en-CA formata assim).
 export function hojeBR() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+  return diaBR(0);
+}
+
+// Dia em Brasília daqui a N dias (N negativo = dias atrás), no formato AAAA-MM-DD.
+export function diaBR(diasAPartirDeHoje) {
+  const instante = Date.now() + diasAPartirDeHoje * 24 * 60 * 60 * 1000;
+  return new Date(instante).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
+export function diaValido(valor) {
+  if (typeof valor !== "string" || !SO_DATA.test(valor)) return false;
+  const data = new Date(`${valor}T00:00:00.000Z`);
+  return Number.isFinite(data.getTime()) && data.toISOString().slice(0, 10) === valor;
 }

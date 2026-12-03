@@ -22,6 +22,16 @@ export async function inserir(lancamento) {
   return { _id: resultado.insertedId, ...lancamento };
 }
 
+export async function inserirDoPedidoSeNaoExistir(lancamento) {
+  const lancamentos = await colecao();
+  await lancamentos.updateOne(
+    { pedidoId: lancamento.pedidoId },
+    { $setOnInsert: lancamento },
+    { upsert: true }
+  );
+  return lancamentos.findOne({ pedidoId: lancamento.pedidoId });
+}
+
 /** @param {string} id */
 export async function atualizar(id, dados) {
   // retorna o documento já atualizado (ou null se o id não existir)

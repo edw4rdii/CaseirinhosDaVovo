@@ -1,4 +1,11 @@
 import ErroHttp from "../utils/erro-http.js";
+import { lerFiltros, lerBooleano } from "../utils/query.js";
+
+export function validarFiltrosCategoria(req, res, next) {
+  const { ativa } = lerFiltros(req.query, ["ativa"]);
+  lerBooleano("ativa", ativa);
+  next();
+}
 
 export function validarCategoria(req, res, next) {
   const { nome, ordem, ativa } = req.body;
