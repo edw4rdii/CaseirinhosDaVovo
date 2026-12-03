@@ -1,6 +1,8 @@
+
 import ErroHttp from "../utils/erro-http.js";
 import * as repositorio from "../repositories/pedido.repository.js";
 import * as produtoRepositorio from "../repositories/produto.repository.js";
+import * as fluxoCaixaService from "./fluxo-caixa.service.js";
 import { STATUS_FINAIS } from "../constants/status-pedido.js";
 import { ETAPAS_PRODUCAO } from "../constants/etapas-producao.js";
 import { paraDataBR, inicioDoDiaBR, fimDoDiaBR } from "../utils/datas.js";
@@ -116,7 +118,11 @@ export async function alterarStatus(id, status) {
     dados.etapaProducao = ETAPAS_PRODUCAO[0];
   }
 
-  return repositorio.atualizar(id, dados);
+  const atualizado = await repositorio.atualizar(id, dados);
+  if (status === "concluido") {
+    await fluxoCaixaService.registrarEntradaDePedido(atualizado);
+  }
+  return atualizado;
 }
 
 export async function alterarEtapa(id, etapa) {

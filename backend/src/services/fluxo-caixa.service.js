@@ -59,6 +59,19 @@ export async function atualizar(id, dados) {
   });
 }
 
+export async function registrarEntradaDePedido(pedido) {
+  const agora = new Date();
+  return repositorio.inserir({
+    tipo: "entrada",
+    valor: pedido.total,
+    categoria: "venda",
+    descricao: `Pedido ${pedido.codigo}`,
+    pedidoId: pedido._id,
+    data: agora,
+    criadoEm: agora,
+  });
+}
+
 export async function remover(id) {
   const removido = await repositorio.remover(id);
   if (!removido) throw new ErroHttp(404, "Lançamento não encontrado");
