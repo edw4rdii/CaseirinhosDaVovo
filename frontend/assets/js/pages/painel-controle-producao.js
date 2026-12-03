@@ -1,6 +1,6 @@
-import { PEDIDOS_EM_PRODUCAO } from '../../../data/mocks/pedidos-producao.js';
 import { criarElemento } from '../core/dom.js';
 import { delegar } from '../core/eventos.js';
+import { atualizarEtapaPedido, obterPedidosPorStatus } from '../services/pedidos-painel-service.js';
 
 const ETAPAS = [
   { id: 'massa-feita', titulo: 'Massa feita', cor: 'laranja' },
@@ -16,20 +16,23 @@ const ACOES_ETAPA = {
   'toques-finais': { anterior: 'decoracao-feita', concluir: true, texto: '✓ Concluir' },
 };
 
-export function ligarPainelControleProducao(quadro) {
-  if (!quadro) return;
+export function ligarPainelControleProducao(quadro, { aoAtualizar = () => {}, aoFalhar = () => {} } = {}) {
+  if (!quadro) return { atualizar: () => {} };
 
-  const pedidos = PEDIDOS_EM_PRODUCAO.map((pedido) => ({ ...pedido }));
+  const atualizar = () => renderizarQuadro(quadro, obterPedidosPorStatus('producao'));
 
-  delegar(quadro, 'click', '[data-producao-mover]', (evento, botao) => {
-    const pedido = pedidos.find(({ numero }) => numero === botao.dataset.pedido);
-    if (!pedido) return;
-
-    pedido.etapa = botao.dataset.producaoMover;
-    renderizarQuadro(quadro, pedidos);
+  delegar(quadro, 'click', '[data-producao-mover]', (_evento, botao) => {
+    try {
+      atualizarEtapaPedido(botao.dataset.pedido, botao.dataset.producaoMover);
+      atualizar();
+      aoAtualizar();
+    } catch (erro) {
+      aoFalhar(erro instanceof Error ? erro : new Error('Não foi possível atualizar a etapa do pedido.'));
+    }
   });
 
-  renderizarQuadro(quadro, pedidos);
+  atualizar();
+  return { atualizar };
 }
 
 function renderizarQuadro(quadro, pedidos) {
@@ -82,7 +85,10 @@ function criarCartao(pedido) {
     topo,
     criarElemento('h3', { classes: ['painel-producao__numero'], texto: `#${pedido.numero}` }),
     criarElemento('p', { classes: ['painel-producao__resumo'], texto: pedido.resumo }),
-    criarElemento('p', { classes: ['painel-producao__quantidade'], texto: pedido.quantidade }),
+    criarElemento('p', {
+      classes: ['painel-producao__quantidade'],
+      texto: pedido.quantidade || pedido.resumo,
+    }),
     criarEntrega(pedido),
     criarAcoes(pedido),
   );
@@ -91,7 +97,7 @@ function criarCartao(pedido) {
 
 function criarEntrega(pedido) {
   const entrega = criarElemento('div', { classes: ['painel-producao__entrega'] });
-  const valor = `${pedido.data} · ${pedido.horario}`;
+  const valor = `${pedido.data ?? pedido.entrega} · ${pedido.horario}`;
 
   if (pedido.tooltipEntrega) {
     const idTooltip = `producao-tooltip-${pedido.numero}`;

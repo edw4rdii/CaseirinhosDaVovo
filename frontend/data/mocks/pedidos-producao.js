@@ -1,6 +1,6 @@
 export const PEDIDOS_EM_PRODUCAO = [
   {
-    numero: '1042',
+    numero: '1045',
     cliente: 'Maria da Silva',
     tipo: 'Bolo',
     resumo: 'Chocolate com brigadeiro e morango',
@@ -10,7 +10,7 @@ export const PEDIDOS_EM_PRODUCAO = [
     etapa: 'massa-feita',
   },
   {
-    numero: '1043',
+    numero: '1046',
     cliente: 'Ana Souza',
     tipo: 'Lembrancinha',
     resumo: 'Lembrancinhas de casamento',
@@ -20,7 +20,7 @@ export const PEDIDOS_EM_PRODUCAO = [
     etapa: 'massa-feita',
   },
   {
-    numero: '1044',
+    numero: '1047',
     cliente: 'Carlos Mendes',
     tipo: 'Cento de doces',
     resumo: 'Brigadeiros gourmet',
