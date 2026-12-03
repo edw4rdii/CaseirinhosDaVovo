@@ -39,7 +39,7 @@ Somente tecnologias vistas em sala, com possíveis extensões pontuais:
 | Frontend | HTML, CSS e JS **puros** | Sem framework. Componentes/partials carregados via JS (`assets/js/core/partials.js`) |
 | Frontend (estilo) | CSS próprio com tokens | Bootstrap é permitido, mas o projeto hoje usa CSS próprio (`assets/css/base/tokens.css`). **[A decidir]** adotar Bootstrap em telas novas ou manter 100% CSS próprio |
 | Backend | Node.js (>= 18) + Express 4 | ES Modules (`"type": "module"`) |
-| Upload | — | Ainda não implementado (seção 8). `multer` e `express-form-data` foram removidos por não estarem em uso; a API recebe só JSON |
+| Upload | Multer (`memoryStorage`) | Imagens guardadas no MongoDB, collection `arquivos` (seção 8). `express-form-data` foi removido |
 | Banco | MongoDB (driver nativo `mongodb`) | Cluster no **MongoDB Atlas**. Sem Mongoose — acesso direto às collections |
 | Deploy | Vercel (frontend e backend separados) | Cada pasta tem seu `vercel.json` |
 
@@ -108,7 +108,7 @@ backend/
 │   ├── services/          # (vazios)
 │   ├── utils/             # (vazios) async-handler, datas, erro-http, moeda
 │   └── validators/        # (vazios)
-└── uploads/               # sem uso no momento (ver seção 8)
+└── uploads/               # sem uso: as imagens ficam no MongoDB (ver seção 8)
 
 frontend/
 ├── index.html             # home / vitrine
@@ -382,7 +382,8 @@ Se a produção ficar dentro do pedido (proposta da seção 4.1), este módulo q
 
 | Método | Rota | Descrição |
 |---|---|---|
-| `POST` | `/api/uploads` | Recebe imagem (multipart via multer), devolve `{ "url": "..." }` para salvar no produto |
+| `POST` | `/api/uploads` | Recebe **uma** imagem (multipart, campo `arquivo`, JPG/PNG, até 4 MB) e devolve `201 { "id", "url", "tipo", "tamanho" }` |
+| `GET` | `/api/uploads/:id` | Devolve a imagem (pode ser usada direto em `<img src>`) |
 
 ### 5.3 Exemplo de fluxo completo (criar pedido pela loja)
 
@@ -443,17 +444,37 @@ Decisões em aberto — escolher quando o módulo for implementado:
 
 ---
 
-## 8. Upload de imagens — ⚠️ atenção à Vercel
+## 8. Upload de imagens
 
-O multer salvando em `backend/uploads/` **funciona apenas localmente**. Na Vercel o sistema de arquivos da função é temporário: arquivos enviados **somem** a cada deploy/execução.
+> **Decidido:** imagens guardadas no **MongoDB**, recebidas pelo **multer em memória**. Rota **global** `/api/uploads`: serve para a foto de referência da encomenda e, no futuro, para a imagem do produto cadastrado pelo painel.
 
-**[A decidir]** — opções, da mais simples à mais robusta:
+Por que assim: na Vercel o disco da função é temporário (um arquivo salvo em `uploads/` some), e o corpo da requisição tem limite de ~4,5 MB. Com `multer.memoryStorage()` o arquivo fica só na memória e é gravado no banco; com o limite de 4 MB, cada imagem cabe num documento comum (o MongoDB aceita até 16 MB), sem precisar de GridFS nem de serviço externo.
 
-1. **Imagens no repositório do frontend** (`frontend/assets/images/produtos/`, como já é feito hoje) e o campo `imagemUrl` do produto guarda esse caminho. Sem upload em produção — a dona manda a foto pro grupo e alguém commita. *Mais simples, recomendado para a disciplina.*
-2. **Vercel Blob** ou **Cloudinary** (plano gratuito) — upload de verdade em produção, mas é uma extensão fora do conteúdo de aula.
-3. Guardar a imagem **no MongoDB** (base64/GridFS) — não recomendado (documentos grandes, lento).
+Fluxo (o upload não sabe "para que" é a imagem — quem usa guarda a URL):
 
-O módulo `upload.*` do backend só precisa existir de fato se a opção 2 for escolhida.
+```
+1. front envia a imagem       → POST /api/uploads  (FormData, campo "arquivo")
+2. API responde               ← 201 { "id": "...", "url": "https://.../api/uploads/<id>" }
+3. front envia o pedido       → POST /api/pedidos  { ..., "encomenda": { ..., "fotoUrl": "<url>" } }
+   (ou o produto)             → POST /api/produtos { ..., "imagemUrl": "<url>" }
+4. tela mostra a imagem          <img src="<url>">  → GET /api/uploads/<id>
+```
+
+Exemplo no front:
+
+```js
+const corpo = new FormData();
+corpo.append("arquivo", inputArquivo.files[0]);
+const { url } = await requisitar("/uploads", { metodo: "POST", corpo }); // sem Content-Type: o navegador define
+```
+
+Camadas: `upload.middleware.js` (multer, limite e erros 400/413) → `upload.controller.js` → `upload.service.js` (confere o tipo **pelos primeiros bytes** do arquivo, não pelo nome) → `upload.repository.js` (collection `arquivos`). Regras em `config/upload.js`.
+
+Limitações conhecidas:
+- Plano gratuito do Atlas = 512 MB no total (algumas centenas de fotos). Se apertar, reduzir a imagem no front (canvas) antes de enviar.
+- A rota é pública (o cliente da loja usa); quando o login existir, avaliar limite de envios por IP.
+- Imagens enviadas e nunca usadas (cliente desistiu do pedido) ficam no banco; pode virar um script de limpeza em `database/`.
+- As imagens dos produtos já existentes continuam em `frontend/assets/images/produtos/`.
 
 ---
 

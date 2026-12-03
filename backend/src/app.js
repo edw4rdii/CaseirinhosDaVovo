@@ -21,9 +21,12 @@ const corsOptions = {
 
 const app = express();
 
+// Na Vercel a requisição passa por um proxy: isso faz req.protocol ser "https"
+// (usado para montar a URL das imagens em POST /api/uploads).
+app.set("trust proxy", true);
+
 app.use(cors(corsOptions));
-// A API recebe só JSON. Upload de arquivos (foto da encomenda) ainda é decisão em aberto
-// (DOCUMENTACAO.md, seção 8): na Vercel não dá para salvar arquivo em pasta local.
+// A API recebe JSON. A única exceção é POST /api/uploads (multipart), tratado pelo upload.middleware.
 app.use(express.json());
 app.use('/api', rotas);
 

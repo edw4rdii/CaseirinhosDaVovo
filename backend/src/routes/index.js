@@ -4,6 +4,7 @@ import pedidoRoutes from './pedido.routes.js';
 import produtoRoutes from './produto.routes.js';
 import categoriaRoutes from './categoria.routes.js';
 import producaoRoutes from './producao.routes.js';
+import uploadRoutes from './upload.routes.js';
 
 const router = Router();
 
@@ -13,5 +14,6 @@ router.use('/pedidos', pedidoRoutes);
 router.use('/produtos', produtoRoutes);
 router.use('/categorias', categoriaRoutes);
 router.use('/producao', producaoRoutes);
+router.use('/uploads', uploadRoutes);
 
 export default router;

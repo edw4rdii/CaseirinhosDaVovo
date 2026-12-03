@@ -16,6 +16,6 @@ export const CONFIG = Object.freeze({
     : apiBaseLocal,
   upload: Object.freeze({
     tiposAceitos: ['image/jpeg', 'image/png'],
-    tamanhoMaximoBytes: 5 * 1024 * 1024,
+    tamanhoMaximoBytes: 4 * 1024 * 1024, // igual ao backend (a Vercel recusa requisições acima de ~4,5 MB)
   }),
 });

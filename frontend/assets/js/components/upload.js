@@ -5,7 +5,7 @@ import { formatarTamanhoArquivo } from '../utils/formatadores.js';
 
 export function validarArquivoImagem(arquivo) {
   if (!CONFIG.upload.tiposAceitos.includes(arquivo.type)) return 'Envie uma imagem em JPG ou PNG.';
-  if (arquivo.size > CONFIG.upload.tamanhoMaximoBytes) return 'A imagem deve ter no máximo 5 MB.';
+  if (arquivo.size > CONFIG.upload.tamanhoMaximoBytes) return 'A imagem deve ter no máximo 4 MB.';
   return '';
 }
 
