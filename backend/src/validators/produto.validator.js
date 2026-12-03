@@ -1,5 +1,18 @@
 import { ObjectId } from "mongodb";
 import ErroHttp from "../utils/erro-http.js";
+import { lerFiltros, lerBooleano } from "../utils/query.js";
+
+const FORMATO_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/; // ex.: "doces-tradicionais"
+
+// GET /api/produtos?categoria=<slug>&disponivel=true
+export function validarFiltrosProduto(req, res, next) {
+  const { categoria, disponivel } = lerFiltros(req.query, ["categoria", "disponivel"]);
+  if (categoria && !FORMATO_SLUG.test(categoria)) {
+    return next(new ErroHttp(400, "categoria deve ser o slug da categoria (ex.: doces-tradicionais)"));
+  }
+  lerBooleano("disponivel", disponivel);
+  next();
+}
 
 export function validarProduto(req, res, next) {
   const { nome, descricao, preco, categoriaId, imagemUrl, disponivel } = req.body;

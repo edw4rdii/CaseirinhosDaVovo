@@ -1,7 +1,7 @@
 import * as pedidoRepositorio from "../repositories/pedido.repository.js";
 import { ETAPAS_PRODUCAO } from "../constants/etapas-producao.js";
 import { STATUS_PEDIDO } from "../constants/status-pedido.js";
-import { hojeBR, inicioDoDiaBR, fimDoDiaBR } from "../utils/datas.js";
+import { hojeBR, diaBR, inicioDoDiaBR, fimDoDiaBR } from "../utils/datas.js";
 
 export async function kanban() {
   const pedidos = await pedidoRepositorio.listar({ status: "em_producao" });
@@ -10,23 +10,37 @@ export async function kanban() {
   return colunas;
 }
 
+function paraContagem(chaves, grupos) {
+  const contagem = Object.fromEntries(chaves.map((chave) => [chave, 0]));
+  grupos.forEach(({ _id, total }) => {
+    if (_id in contagem) contagem[_id] = total;
+  });
+  return contagem;
+}
+
+function contarEntregas(diaInicio, diaFim) {
+  return pedidoRepositorio.contar({
+    status: { $ne: "recusado" },
+    dataEntrega: { $gte: inicioDoDiaBR(diaInicio), $lte: fimDoDiaBR(diaFim) },
+  });
+}
+
 export async function painel() {
   const hoje = hojeBR();
-  const [todos, doDia] = await Promise.all([
-    pedidoRepositorio.listar({}),
-    pedidoRepositorio.listar({
-      status: { $ne: "recusado" },
-      dataEntrega: { $gte: inicioDoDiaBR(hoje), $lte: fimDoDiaBR(hoje) },
-    }),
+  const amanha = diaBR(1);
+  const daquiA6Dias = diaBR(6);
+
+  const [porStatus, porEtapa, entregasHoje, entregasAmanha, entregas7Dias] = await Promise.all([
+    pedidoRepositorio.contarAgrupado("status", {}),
+    pedidoRepositorio.contarAgrupado("etapaProducao", { status: "em_producao" }),
+    contarEntregas(hoje, hoje),
+    contarEntregas(amanha, amanha),
+    contarEntregas(hoje, daquiA6Dias),
   ]);
 
-  const porStatus = Object.fromEntries(STATUS_PEDIDO.map((status) => [status, 0]));
-  const porEtapa = Object.fromEntries(ETAPAS_PRODUCAO.map((etapa) => [etapa, 0]));
-
-  todos.forEach((pedido) => {
-    if (pedido.status in porStatus) porStatus[pedido.status]++;
-    if (pedido.status === "em_producao" && pedido.etapaProducao in porEtapa) porEtapa[pedido.etapaProducao]++;
-  });
-
-  return { porStatus, porEtapa, entregasHoje: doDia.length };
+  return {
+    porStatus: paraContagem(STATUS_PEDIDO, porStatus),
+    porEtapa: paraContagem(ETAPAS_PRODUCAO, porEtapa),
+    entregas: { hoje: entregasHoje, amanha: entregasAmanha, proximos7Dias: entregas7Dias },
+  };
 }

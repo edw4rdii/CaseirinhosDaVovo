@@ -11,8 +11,12 @@ export const controllerPedidoPorId = asyncHandler(async (req, res) => {
   res.status(200).json(pedido);
 });
 
-export const controllerPedidoCreate = asyncHandler(async (req, res) => {
-  const pedido = await pedidoService.criar(req.body);
+export const controllerPedidoLojaCreate = asyncHandler(async (req, res) => {
+  const pedido = await pedidoService.criar(req.body, "loja");
+  res.status(201).json(pedido);
+});
+export const controllerPedidoPainelCreate = asyncHandler(async (req, res) => {
+  const pedido = await pedidoService.criar(req.body, "painel");
   res.status(201).json(pedido);
 });
 
@@ -22,16 +26,12 @@ export const controllerPedidoUpdate = asyncHandler(async (req, res) => {
 });
 
 export const controllerPedidoStatus = asyncHandler(async (req, res) => {
-  const pedido = await pedidoService.alterarStatus(req.params.id, req.body.status);
+  const { status, orcamento, recusa } = req.body;
+  const pedido = await pedidoService.alterarStatus(req.params.id, status, { orcamento, recusa });
   res.status(200).json(pedido);
 });
 
 export const controllerPedidoEtapa = asyncHandler(async (req, res) => {
   const pedido = await pedidoService.alterarEtapa(req.params.id, req.body.etapa);
   res.status(200).json(pedido);
-});
-
-export const controllerPedidoDelete = asyncHandler(async (req, res) => {
-  await pedidoService.recusar(req.params.id);
-  res.status(204).end();
 });

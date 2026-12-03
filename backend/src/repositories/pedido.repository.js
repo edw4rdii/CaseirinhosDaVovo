@@ -33,7 +33,32 @@ export async function atualizar(id, dados) {
   );
 }
 
-// Contador atômico: dois pedidos simultâneos nunca recebem o mesmo código.
+// Só atualiza se o pedido ainda estiver no status esperado; senão devolve null.
+/** @param {string} id */
+export async function atualizarSeStatus(id, statusEsperado, dados) {
+  return (await colecao()).findOneAndUpdate(
+    { _id: new ObjectId(id), status: statusEsperado },
+    { $set: dados },
+    { returnDocument: "after" }
+  );
+}
+
+// Conta no próprio banco, sem trazer os pedidos para a memória.
+export async function contar(filtro) {
+  return (await colecao()).countDocuments(filtro);
+}
+
+// Ex.: contarAgrupado("status", {}) → [{ _id: "pendente", total: 3 }, ...]
+export async function contarAgrupado(campo, filtro) {
+  return (await colecao())
+    .aggregate([
+      { $match: filtro },
+      { $group: { _id: `$${campo}`, total: { $sum: 1 } } },
+    ])
+    .toArray();
+}
+
+// Contador atômico: dois pedidos simultâneos nunca recebem o mesmo número.
 export async function proximoNumero() {
   const contador = await (await banco()).collection("contadores").findOneAndUpdate(
     { _id: "pedidos" },
