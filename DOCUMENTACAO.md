@@ -442,7 +442,7 @@ Decisões em aberto — escolher quando o módulo for implementado:
   - Loja: `GET /api/produtos`, `GET /api/categorias`, `POST /api/pedidos` → **públicas**
   - `POST /api/pedidos/painel` (item avulso com preço livre) é a primeira rota a proteger: hoje a separação loja × painel está na rota, mas só o login impede alguém de chamá-la diretamente
   - Painel: todo o resto → **protegidas** (quando o login existir; até lá, deixar aberto e avisar na apresentação)
-- **CORS:** hoje `origin: '*'` em `app.js`. Antes da entrega, restringir à URL do frontend na Vercel (**[A decidir]** manter aberto durante o desenvolvimento).
+- **CORS:** `app.js` libera `https://caseirosdavovo.vercel.app`, qualquer `http://localhost:PORTA` / `127.0.0.1:PORTA` (desenvolvimento) e o que estiver em `CORS_ORIGINS`. Qualquer outra origem é bloqueada.
 - Validar **sempre no backend** (validators), mesmo que o front já valide — o front é só conveniência.
 
 ---
@@ -509,7 +509,7 @@ Backend — arquivo `backend/.env` (NÃO commitar; já deve estar no `.gitignore
 | `STRING_CONEXAO` | ✅ | String do MongoDB Atlas (`mongodb+srv://...`) |
 | `DB_NAME` | opcional | Nome do banco, se não estiver na string de conexão |
 | `PORT` | opcional | Porta local (padrão 3001) |
-| `CORS_ORIGINS` | opcional | Origens do frontend permitidas, separadas por vírgula; definir explicitamente em produção |
+| `CORS_ORIGINS` | opcional | Origens **extras** permitidas, separadas por vírgula. O front da Vercel e o localhost já são liberados no código |
 | `SEGREDO_JWT` | futura | Quando o login for implementado |
 
 Exemplo de `.env`:

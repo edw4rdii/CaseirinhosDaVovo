@@ -5,10 +5,11 @@ import rotas from "./routes/index.js";
 import naoEncontrado from "./middlewares/nao-encontrado.middleware.js";
 import tratarErros from "./middlewares/erros.middleware.js";
 
-const corsOrigens = (process.env.CORS_ORIGINS
-  || 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:5500,http://127.0.0.1:5500')
-  .split(',')
-  .map((origem) => origem.trim())
+// Front publicado na Vercel: sempre liberado. CORS_ORIGINS (opcional) acrescenta outros domínios,
+// separados por vírgula (ex.: um domínio próprio no futuro).
+const FRONT_PRODUCAO = 'https://caseirosdavovo.vercel.app';
+const corsOrigens = [FRONT_PRODUCAO, ...(process.env.CORS_ORIGINS || '').split(',')]
+  .map((origem) => origem.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 // Em desenvolvimento o front pode subir em qualquer porta (Live Server usa 5500, 5501...),
