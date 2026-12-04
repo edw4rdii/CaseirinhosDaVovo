@@ -1,0 +1,299 @@
+.pagina-carrinho {
+  background-color: var(--cor-creme);
+}
+
+.carrinho {
+  min-height: 390px;
+  padding-block: var(--espaco-5) var(--espaco-10);
+}
+
+.carrinho__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-6);
+  color: var(--cor-texto-secundario);
+  font-size: var(--fonte-tamanho-pequeno);
+}
+
+.carrinho__breadcrumb a {
+  color: var(--cor-marrom);
+}
+
+.carrinho__breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.carrinho__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-5);
+}
+
+.carrinho__cabecalho p {
+  margin-top: var(--espaco-1);
+  color: var(--cor-texto-secundario);
+}
+
+.carrinho__limpar,
+.carrinho__remover {
+  color: var(--cor-erro);
+  font-size: var(--fonte-tamanho-pequeno);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.carrinho__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--espaco-5);
+}
+
+.carrinho__lista {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.carrinho__item {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-medio);
+  background-color: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.carrinho__imagem {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-creme);
+  object-fit: cover;
+}
+
+.carrinho__produto {
+  min-width: 0;
+}
+
+.carrinho__categoria {
+  color: var(--cor-caramelo);
+  font-size: 11px;
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.carrinho__nome {
+  margin-block: 3px var(--espaco-1);
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-texto);
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.carrinho__preco-unitario {
+  color: var(--cor-texto-secundario);
+  font-size: var(--fonte-tamanho-pequeno);
+}
+
+.carrinho__controles {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.carrinho__quantidade {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio-pequeno);
+  overflow: hidden;
+}
+
+.carrinho__quantidade button {
+  width: 34px;
+  height: 100%;
+  color: var(--cor-marrom);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.carrinho__quantidade button:disabled {
+  color: var(--cor-texto-desabilitado);
+  cursor: not-allowed;
+}
+
+.carrinho__quantidade span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.carrinho__subtotal-item {
+  min-width: 90px;
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-texto);
+  text-align: right;
+}
+
+.carrinho__resumo {
+  padding: var(--espaco-5);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-medio);
+  background-color: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.carrinho__resumo h2 {
+  margin-bottom: var(--espaco-4);
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-subtitulo);
+}
+
+.carrinho__resumo-linha,
+.carrinho__resumo-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  font-size: var(--fonte-tamanho-pequeno);
+}
+
+.carrinho__resumo-linha {
+  padding-bottom: var(--espaco-3);
+  color: var(--cor-texto-secundario);
+}
+
+.carrinho__resumo-total {
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda-suave);
+  color: var(--cor-marrom);
+}
+
+.carrinho__resumo-total strong {
+  font-size: 18px;
+}
+
+.carrinho__nota {
+  margin-block: var(--espaco-2) var(--espaco-4);
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.carrinho__resumo .botao {
+  text-align: center;
+}
+
+.carrinho__vazio {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--espaco-8) var(--espaco-5);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-medio);
+  background-color: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+  text-align: center;
+}
+
+.carrinho__vazio[hidden],
+.carrinho__layout[hidden],
+.carrinho__limpar[hidden] {
+  display: none;
+}
+
+.carrinho__vazio-icone {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--espaco-3);
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--cor-aviso-fundo);
+  color: var(--cor-desconto);
+}
+
+.carrinho__vazio-icone svg {
+  width: 38px;
+  height: 38px;
+}
+
+.carrinho__vazio h2 {
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-subtitulo);
+}
+
+.carrinho__vazio p {
+  margin-block: var(--espaco-2) var(--espaco-5);
+  color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 800px) {
+  .carrinho__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carrinho__resumo {
+    order: -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .carrinho {
+    padding-block: var(--espaco-4) var(--espaco-8);
+  }
+
+  .carrinho__cabecalho {
+    align-items: flex-start;
+  }
+
+  .carrinho__cabecalho .titulo-pagina {
+    font-size: 24px;
+  }
+
+  .carrinho__item {
+    grid-template-columns: 68px minmax(0, 1fr) auto;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3);
+  }
+
+  .carrinho__imagem {
+    width: 68px;
+    height: 68px;
+  }
+
+  .carrinho__controles {
+    grid-column: 2;
+    align-items: flex-start;
+    flex-direction: row;
+  }
+
+  .carrinho__subtotal-item {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    min-width: 0;
+    align-self: end;
+    font-size: var(--fonte-tamanho-pequeno);
+  }
+
+  .carrinho__quantidade {
+    height: 30px;
+  }
+
+  .carrinho__quantidade button {
+    width: 30px;
+  }
+
+  .carrinho__vazio {
+    padding: var(--espaco-6) var(--espaco-4);
+  }
+}

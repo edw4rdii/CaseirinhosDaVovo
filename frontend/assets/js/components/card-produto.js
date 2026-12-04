@@ -1,7 +1,8 @@
 import { criarElemento } from '../core/dom.js';
 import { formatarMoeda, formatarParcela } from '../utils/formatadores.js';
+import { obterIdProduto } from '../services/carrinho-service.js';
 
-export function criarCardProduto(produto, { unidade = '' } = {}) {
+export function criarCardProduto(produto, { unidade = '', categoria = '' } = {}) {
   const card = criarElemento('article', { classes: ['card-produto'] });
 
   const imagem = criarElemento('div', { classes: ['card-produto__imagem'] });
@@ -24,7 +25,15 @@ export function criarCardProduto(produto, { unidade = '' } = {}) {
 
   const acoes = criarElemento('div', { classes: ['card-produto__acoes'] });
   acoes.append(criarSeletorQuantidade());
-  acoes.append(criarElemento('button', { classes: ['botao', 'botao--primario'], atributos: { type: 'button' }, texto: 'Comprar' }));
+  acoes.append(criarElemento('button', {
+    classes: ['botao', 'botao--primario'],
+    atributos: {
+      type: 'button',
+      'data-produto-comprar': '',
+      'data-produto-id': obterIdProduto(produto, categoria),
+    },
+    texto: 'Comprar',
+  }));
   corpo.append(acoes);
 
   card.append(imagem, corpo);

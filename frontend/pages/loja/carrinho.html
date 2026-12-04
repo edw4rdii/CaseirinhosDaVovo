@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meu carrinho | Caseirinhos da Vovó</title>
+    <link rel="stylesheet" href="../../assets/css/base/tokens.css" />
+    <link rel="stylesheet" href="../../assets/css/base/reset.css" />
+    <link rel="stylesheet" href="../../assets/css/base/typography.css" />
+    <link rel="stylesheet" href="../../assets/css/base/layout.css" />
+    <link rel="stylesheet" href="../../assets/css/base/utilities.css" />
+    <link rel="stylesheet" href="../../assets/css/base/responsive.css" />
+    <link rel="stylesheet" href="../../assets/css/components/botao.css" />
+    <link rel="stylesheet" href="../../assets/css/components/cabecalho.css" />
+    <link rel="stylesheet" href="../../assets/css/components/menu-categorias.css" />
+    <link rel="stylesheet" href="../../assets/css/components/rodape.css" />
+    <link rel="stylesheet" href="../../assets/css/pages/carrinho.css" />
+    <script type="module" src="../../assets/js/pages/carrinho.js" defer></script>
+  </head>
+  <body class="pagina-carrinho" data-raiz="../../">
+    <div data-parcial="header-loja"></div>
+    <div data-parcial="menu-categorias"></div>
+
+    <main id="conteudo" class="carrinho container">
+      <nav class="carrinho__breadcrumb" aria-label="Você está em">
+        <a href="../../index.html">Início</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Meu carrinho</span>
+      </nav>
+
+      <header class="carrinho__cabecalho">
+        <div>
+          <h1 class="titulo-pagina">Meu carrinho</h1>
+          <p>Confira os produtos escolhidos antes de continuar.</p>
+        </div>
+        <button class="carrinho__limpar" type="button" data-carrinho-limpar hidden>Esvaziar carrinho</button>
+      </header>
+
+      <section class="carrinho__vazio" data-carrinho-vazio hidden aria-labelledby="carrinho-vazio-titulo">
+        <span class="carrinho__vazio-icone" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 8h6l4 23h21l5-16H13" />
+            <circle cx="19" cy="39" r="2" />
+            <circle cx="34" cy="39" r="2" />
+            <path d="M22 18h10M27 13v10" />
+          </svg>
+        </span>
+        <h2 id="carrinho-vazio-titulo">Seu carrinho está vazio</h2>
+        <p>Que tal escolher algo gostoso para levar para casa?</p>
+        <a class="botao botao--primario botao--grande" href="../../index.html">Continuar comprando</a>
+      </section>
+
+      <div class="carrinho__layout" data-carrinho-com-itens hidden>
+        <section class="carrinho__lista" aria-label="Produtos no carrinho" data-carrinho-lista></section>
+
+        <aside class="carrinho__resumo" aria-labelledby="carrinho-resumo-titulo">
+          <h2 id="carrinho-resumo-titulo">Resumo do pedido</h2>
+          <div class="carrinho__resumo-linha">
+            <span data-carrinho-contagem>Itens (0)</span>
+            <span data-carrinho-subtotal>R$ 0,00</span>
+          </div>
+          <div class="carrinho__resumo-total">
+            <span>Total dos produtos</span>
+            <strong data-carrinho-total>R$ 0,00</strong>
+          </div>
+          <p class="carrinho__nota">Entrega e confirmação do pedido serão combinadas na próxima etapa.</p>
+          <a class="botao botao--primario botao--bloco botao--grande" href="../../index.html">Continuar comprando</a>
+        </aside>
+      </div>
+    </main>
+
+    <div data-parcial="footer-loja"></div>
+  </body>
+</html>
