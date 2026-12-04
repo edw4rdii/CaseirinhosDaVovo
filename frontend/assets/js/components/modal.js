@@ -103,7 +103,7 @@ export function ligarModalEnviarOrcamento({ aoVoltar, aoEnviar }) {
     exibir();
   }
 
-  ouvir(modal, 'click', (evento) => {
+  ouvir(modal, 'click', async (evento) => {
     if (evento.target.closest('[data-modal-fechar]')) {
       voltarAosDetalhes = false;
       modal.close();
@@ -122,7 +122,7 @@ export function ligarModalEnviarOrcamento({ aoVoltar, aoEnviar }) {
         if (telefone.length < 10 || telefone.length > 13) {
           throw new Error('O telefone deste pedido não permite abrir uma conversa no WhatsApp.');
         }
-        aoEnviar({
+        await aoEnviar({
           pedido: { ...pedidoAtual },
           orcamento: orcamentoAtual,
           mensagem: mensagem.value.trim(),

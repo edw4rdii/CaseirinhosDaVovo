@@ -20,7 +20,7 @@
 
 .painel-producao {
   display: grid;
-  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  grid-template-columns: repeat(5, minmax(220px, 1fr));
   align-items: start;
   gap: var(--espaco-4);
   padding-top: var(--espaco-3);
@@ -57,6 +57,10 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
+}
+
+.painel-producao__indicador--cinza {
+  background-color: var(--cor-texto-secundario);
 }
 
 .painel-producao__indicador--laranja {

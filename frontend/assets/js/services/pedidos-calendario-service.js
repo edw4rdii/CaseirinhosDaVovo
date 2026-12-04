@@ -20,9 +20,8 @@ function paraEntregaCalendario(pedido) {
   return {
     pedidoId: pedido.numero,
     cliente: pedido.cliente?.nome ?? '',
-    data: dataEntrega.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }),
+    data: dataEntrega.toLocaleDateString('en-CA'),
     horario: dataEntrega.toLocaleTimeString('pt-BR', {
-      timeZone: 'America/Sao_Paulo',
       hour: '2-digit',
       minute: '2-digit',
     }),

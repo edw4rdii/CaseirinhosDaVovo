@@ -1,30 +1,39 @@
 import { criarElemento } from '../core/dom.js';
 import { delegar } from '../core/eventos.js';
-import { atualizarEtapaPedido, obterPedidosPorStatus } from '../services/pedidos-painel-service.js';
+import { atualizarEtapa, obterPedidos } from '../services/pedidos-painel-api-service.js';
 
 const ETAPAS = [
-  { id: 'massa-feita', titulo: 'Massa feita', cor: 'laranja' },
-  { id: 'foi-recheado', titulo: 'Foi Recheado', cor: 'roxo' },
-  { id: 'decoracao-feita', titulo: 'Decoração Feita', cor: 'azul' },
-  { id: 'toques-finais', titulo: 'Toques Finais', cor: 'verde' },
+  { id: 'fila', titulo: 'Fila', cor: 'cinza' },
+  { id: 'massa_feita', titulo: 'Massa feita', cor: 'laranja' },
+  { id: 'recheado', titulo: 'Recheado', cor: 'roxo' },
+  { id: 'decorado', titulo: 'Decoração Feita', cor: 'azul' },
+  { id: 'toques_finais', titulo: 'Toques Finais', cor: 'verde' },
 ];
 
 const ACOES_ETAPA = {
-  'massa-feita': { proxima: 'foi-recheado', texto: 'Recheado →' },
-  'foi-recheado': { anterior: 'massa-feita', proxima: 'decoracao-feita', texto: 'Decoração feita →' },
-  'decoracao-feita': { anterior: 'foi-recheado', proxima: 'toques-finais', texto: 'Toques finais →' },
-  'toques-finais': { anterior: 'decoracao-feita', concluir: true, texto: '✓ Concluir' },
+  fila: { proxima: 'massa_feita', texto: 'Massa feita →' },
+  massa_feita: { anterior: 'fila', proxima: 'recheado', texto: 'Recheado →' },
+  recheado: { anterior: 'massa_feita', proxima: 'decorado', texto: 'Decoração feita →' },
+  decorado: { anterior: 'recheado', proxima: 'toques_finais', texto: 'Toques finais →' },
+  toques_finais: { anterior: 'decorado', concluir: true, texto: '✓ Concluir' },
 };
 
 export function ligarPainelControleProducao(quadro, { aoAtualizar = () => {}, aoFalhar = () => {} } = {}) {
   if (!quadro) return { atualizar: () => {} };
 
-  const atualizar = () => renderizarQuadro(quadro, obterPedidosPorStatus('producao'));
-
-  delegar(quadro, 'click', '[data-producao-mover]', (_evento, botao) => {
+  const atualizar = async () => {
     try {
-      atualizarEtapaPedido(botao.dataset.pedido, botao.dataset.producaoMover);
-      atualizar();
+      const pedidos = (await obterPedidos()).filter((pedido) => pedido.status === 'producao');
+      renderizarQuadro(quadro, pedidos);
+    } catch (erro) {
+      aoFalhar(erro instanceof Error ? erro : new Error('Não foi possível carregar o quadro de produção.'));
+    }
+  };
+
+  delegar(quadro, 'click', '[data-producao-mover]', async (_evento, botao) => {
+    try {
+      await atualizarEtapa(botao.dataset.pedidoId, botao.dataset.producaoMover);
+      await atualizar();
       aoAtualizar();
     } catch (erro) {
       aoFalhar(erro instanceof Error ? erro : new Error('Não foi possível atualizar a etapa do pedido.'));
@@ -128,20 +137,20 @@ function criarAcoes(pedido) {
   const rodape = criarElemento('div', { classes: ['painel-producao__acoes'] });
 
   if (acoes.anterior) {
-    rodape.append(criarBotaoAcao(pedido.numero, acoes.anterior, '← Voltar', true));
+    rodape.append(criarBotaoAcao(pedido.id, acoes.anterior, '← Voltar', true));
   }
   if (acoes.proxima) {
-    rodape.append(criarBotaoAcao(pedido.numero, acoes.proxima, acoes.texto));
+    rodape.append(criarBotaoAcao(pedido.id, acoes.proxima, acoes.texto));
   } else if (acoes.concluir) {
-    rodape.append(criarBotaoAcao(pedido.numero, 'concluido', acoes.texto));
+    rodape.append(criarBotaoAcao(pedido.id, 'concluido', acoes.texto));
   }
   return rodape;
 }
 
-function criarBotaoAcao(numeroPedido, proximaEtapa, texto, secundario = false) {
+function criarBotaoAcao(idPedido, proximaEtapa, texto, secundario = false) {
   return criarElemento('button', {
     classes: ['botao', 'botao--contorno', 'painel-producao__acao', ...(secundario ? ['painel-producao__acao--secundaria'] : [])],
-    atributos: { type: 'button', 'data-producao-mover': proximaEtapa, 'data-pedido': numeroPedido },
+    atributos: { type: 'button', 'data-producao-mover': proximaEtapa, 'data-pedido-id': idPedido },
     texto,
   });
 }

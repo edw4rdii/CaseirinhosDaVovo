@@ -19,27 +19,67 @@ function lerValorMonetario(valor) {
   return Number.isFinite(resultado) && resultado >= 0 ? resultado : 0;
 }
 
-function obterDetalhes(pedido, detalhesDemonstrativos) {
-  const demonstrativo = detalhesDemonstrativos[pedido.numero];
-  if (demonstrativo) return demonstrativo;
+function recebidoEm(pedido) {
+  if (!pedido.criadoEm) return 'Não informado';
+  return new Date(pedido.criadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
 
+function nomeArquivoDaUrl(url) {
+  try {
+    return decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'arquivo';
+  } catch {
+    return 'arquivo';
+  }
+}
+
+// Pedidos de encomenda carregam os campos (tamanho, sabor...) direto da API;
+// pedidos do catálogo não têm esses campos, então eles aparecem como "Não se aplica".
+function obterDetalhes(pedido) {
+  const encomenda = pedido.encomenda;
+
+  if (encomenda) {
+    return {
+      recebidoEm: recebidoEm(pedido),
+      campos: {
+        tamanho: encomenda.tamanho || 'Não informado',
+        sabor: encomenda.sabor || 'Não informado',
+        recheio: encomenda.recheio || 'Não informado',
+        tema: encomenda.tema || 'Não informado',
+        mensagem: encomenda.mensagem || 'Não informada',
+        alergias: encomenda.restricoes || 'Nenhuma informada',
+        entrega: `${pedido.entrega} às ${pedido.horario}`,
+        recebimento: 'Não informado',
+      },
+      descricaoCliente: encomenda.descricao || 'Sem descrição adicional.',
+      arquivo: encomenda.fotoUrl
+        ? { nome: nomeArquivoDaUrl(encomenda.fotoUrl), tamanho: 'Imagem enviada pelo cliente' }
+        : null,
+      avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
+      valorBase: null,
+      descricaoBase: 'Defina o valor pelos adicionais abaixo.',
+      adicionais: [],
+      descricaoMensagem: `bolo (${encomenda.tamanho}, ${encomenda.sabor})`,
+    };
+  }
+
+  const itens = pedido.itens ?? [];
   return {
-    recebidoEm: 'Não informado',
+    recebidoEm: recebidoEm(pedido),
     campos: {
-      tamanho: 'Não informado',
-      sabor: 'Não informado',
-      recheio: 'Não informado',
-      tema: 'Não informado',
-      mensagem: 'Não informada',
+      tamanho: 'Não se aplica',
+      sabor: 'Não se aplica',
+      recheio: 'Não se aplica',
+      tema: 'Não se aplica',
+      mensagem: 'Não se aplica',
       alergias: 'Não informado',
       entrega: `${pedido.entrega} às ${pedido.horario}`,
       recebimento: 'Não informado',
     },
-    descricaoCliente: pedido.resumo,
+    descricaoCliente: itens.map((item) => `${item.quantidade}x ${item.nome}`).join(', ') || pedido.resumo,
     arquivo: null,
     avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
     valorBase: null,
-    descricaoBase: 'Valor base não informado',
+    descricaoBase: 'Defina o valor pelos adicionais abaixo.',
     adicionais: [],
     descricaoMensagem: `${pedido.tipo.toLocaleLowerCase('pt-BR')} (${pedido.resumo})`,
   };
@@ -83,7 +123,6 @@ function montarMensagem(pedido, detalhes, valorBase, adicionais, total) {
 
 export function ligarPainelLateral({
   pedidos,
-  detalhesDemonstrativos,
   aoSolicitarOrcamento,
   aoSolicitarRecusa,
 }) {
@@ -131,7 +170,7 @@ export function ligarPainelLateral({
 
   function preencherPainel(pedido) {
     pedidoAtivo = pedido;
-    detalhesAtivos = obterDetalhes(pedido, detalhesDemonstrativos);
+    detalhesAtivos = obterDetalhes(pedido);
     selecionar('[data-painel-conteudo]', painel).scrollTop = 0;
     selecionar('[data-detalhe-numero]', painel).textContent = pedido.numero;
     const statusPedido = pedido.status ?? 'pendente';

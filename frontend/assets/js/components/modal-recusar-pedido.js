@@ -145,7 +145,7 @@ export function ligarModalRecusarPedido({ aoVoltar, aoConfirmar }) {
   ouvir(horario, 'input', salvarEstado);
   ouvir(horario, 'change', salvarEstado);
 
-  ouvir(modal, 'click', (evento) => {
+  ouvir(modal, 'click', async (evento) => {
     if (evento.target.closest('[data-modal-recusar-fechar]')) {
       salvarEstado();
       fechar();
@@ -169,7 +169,7 @@ export function ligarModalRecusarPedido({ aoVoltar, aoConfirmar }) {
       }
 
       try {
-        aoConfirmar({
+        await aoConfirmar({
           pedido: { ...pedidoAtual },
           motivo: motivo.value,
           mensagem: mensagem.value.trim(),

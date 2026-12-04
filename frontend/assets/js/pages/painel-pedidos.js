@@ -1,4 +1,3 @@
-import { DETALHES_PEDIDOS_DEMONSTRATIVOS } from '../../../data/mocks/detalhes-pedidos.js';
 import { montarParciais } from '../core/partials.js';
 import { selecionar, criarElemento, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
@@ -8,9 +7,11 @@ import { ligarModalEnviarOrcamento } from '../components/modal.js';
 import { ligarModalRecusarPedido } from '../components/modal-recusar-pedido.js';
 import { ligarPainelControleProducao } from './painel-controle-producao.js';
 import {
-  atualizarStatusPedido,
-  obterPedidosPainel,
-} from '../services/pedidos-painel-service.js';
+  confirmarCliente,
+  enviarOrcamento,
+  obterPedidos,
+  recusarPedido,
+} from '../services/pedidos-painel-api-service.js';
 
 const ROTULOS_STATUS = {
   pendente: 'Pendente de aprovação',
@@ -53,7 +54,7 @@ export async function iniciarPainelPedidos() {
 
   let pedidos;
   try {
-    pedidos = obterPedidosPainel();
+    pedidos = await obterPedidos();
   } catch (erro) {
     const feedback = selecionar('[data-pedidos-feedback]');
     if (feedback) {
@@ -75,26 +76,29 @@ export async function iniciarPainelPedidos() {
     feedback.classList.remove('oculto');
     feedback.setAttribute('role', erro ? 'alert' : 'status');
   };
-  const atualizarPedidos = () => {
-    const atuais = obterPedidosPainel();
-    pedidos.splice(0, pedidos.length, ...atuais);
-    atualizarContadores(pedidos);
-    atualizarLista();
+  const atualizarPedidos = async () => {
+    try {
+      const atuais = await obterPedidos();
+      pedidos.splice(0, pedidos.length, ...atuais);
+      atualizarContadores(pedidos);
+      atualizarLista();
+    } catch (erro) {
+      mostrarFeedback(erro.message, true);
+    }
   };
 
   const producao = ligarPainelControleProducao(selecionar('[data-quadro-producao]'), {
-    aoAtualizar: () => {
-      atualizarPedidos();
-      atualizarContadores(pedidos);
-    },
+    aoAtualizar: () => atualizarPedidos(),
     aoFalhar: (erro) => mostrarFeedback(erro.message, true),
   });
   let statusAtual = 'pendente';
   const atualizarLista = criarAtualizadorLista(pedidos, {
-    aoConfirmarCliente(numero) {
+    async aoConfirmarCliente(numero) {
       try {
-        atualizarStatusPedido(numero, 'producao', { etapa: 'massa-feita' });
-        atualizarPedidos();
+        const pedido = pedidos.find((item) => item.numero === String(numero));
+        if (!pedido) throw new Error(`O pedido #${numero} não foi encontrado.`);
+        await confirmarCliente(pedido.id);
+        await atualizarPedidos();
         selecionarAba('producao');
         mostrarFeedback(`O pedido #${numero} foi movido para produção.`);
         producao.atualizar();
@@ -115,33 +119,31 @@ export async function iniciarPainelPedidos() {
   let painelLateral;
   const modalOrcamento = ligarModalEnviarOrcamento({
     aoVoltar: () => painelLateral.reabrir(),
-    aoEnviar(dados) {
-      atualizarStatusPedido(dados.pedido.numero, 'aguardando-cliente', {
-        orcamento: dados.orcamento,
-        mensagemOrcamento: dados.mensagem,
+    async aoEnviar(dados) {
+      await enviarOrcamento(dados.pedido.id, {
+        valor: dados.orcamento.total,
+        mensagem: dados.mensagem,
       });
-      atualizarPedidos();
+      await atualizarPedidos();
       selecionarAba('aguardando-cliente');
       mostrarFeedback(`O orçamento do pedido #${dados.pedido.numero} foi enviado.`);
     },
   });
   const modalRecusa = ligarModalRecusarPedido({
     aoVoltar: () => painelLateral.reabrir(),
-    aoConfirmar(dados) {
-      atualizarStatusPedido(dados.pedido.numero, 'recusado', {
-        motivoRecusa: dados.motivo,
-        mensagemRecusa: dados.mensagem,
-        novaDataProposta: dados.proporData ? dados.data : '',
-        novoHorarioProposto: dados.proporData ? dados.horario : '',
+    async aoConfirmar(dados) {
+      await recusarPedido(dados.pedido.id, {
+        motivo: dados.motivo,
+        mensagem: dados.mensagem,
+        novaDataProposta: dados.proporData ? `${dados.data}T${dados.horario}` : undefined,
       });
-      atualizarPedidos();
+      await atualizarPedidos();
       selecionarAba('recusado');
       mostrarFeedback(`O pedido #${dados.pedido.numero} foi recusado.`);
     },
   });
   painelLateral = ligarPainelLateral({
     pedidos,
-    detalhesDemonstrativos: DETALHES_PEDIDOS_DEMONSTRATIVOS,
     aoSolicitarOrcamento: modalOrcamento.abrir,
     aoSolicitarRecusa: modalRecusa.abrir,
   });
