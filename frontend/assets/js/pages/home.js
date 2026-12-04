@@ -5,13 +5,17 @@ import { montarParciais } from '../core/partials.js';
 import { criarCardProduto } from '../components/card-produto.js';
 import { ligarSeletorQuantidade } from '../components/seletor-quantidade.js';
 import { ligarCarrossel } from '../components/carrossel.js';
+import { ligarContadorCarrinho } from '../components/cabecalho.js';
+import { adicionarAoCarrinho } from '../services/carrinho-service.js';
 
 export async function iniciarHome() {
   await montarParciais();
+  ligarContadorCarrinho();
   const vitrines = await listarVitrines();
   preencherVitrinePrincipal([BANNER_PRINCIPAL, ...CAMPANHAS]);
   preencherCampanhas(CAMPANHAS);
   preencherVitrines(vitrines);
+  ligarCompraDeProdutos();
 }
 
 function preencherVitrinePrincipal(destaques) {
@@ -68,6 +72,26 @@ function preencherVitrines(vitrines) {
   area.querySelectorAll('.seletor-quantidade').forEach((s) => ligarSeletorQuantidade(s));
 }
 
+function ligarCompraDeProdutos() {
+  const area = document.querySelector('[data-home="vitrines"]');
+  if (!area) return;
+
+  area.addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-produto-comprar]');
+    if (!botao) return;
+
+    const card = botao.closest('.card-produto');
+    const quantidade = Number(card.querySelector('.seletor-quantidade__valor').textContent);
+    adicionarAoCarrinho(botao.dataset.produtoId, quantidade);
+
+    botao.textContent = 'Adicionado';
+    botao.setAttribute('aria-live', 'polite');
+    window.setTimeout(() => {
+      if (botao.isConnected) botao.textContent = 'Comprar';
+    }, 1400);
+  });
+}
+
 function criarVitrine(vitrine) {
   const unidade = UNIDADE_EXIBICAO[vitrine.titulo] || '';
   const id = slug(vitrine.titulo);
@@ -78,7 +102,7 @@ function criarVitrine(vitrine) {
   const trilho = criarElemento('div', { classes: ['carrossel__trilho'] });
   trilho.append(...vitrine.produtos.map((p) => {
     const item = criarElemento('div', { classes: ['carrossel__item'] });
-    item.append(criarCardProduto(p, { unidade }));
+    item.append(criarCardProduto(p, { unidade, categoria: vitrine.titulo }));
     return item;
   }));
   carrossel.append(
