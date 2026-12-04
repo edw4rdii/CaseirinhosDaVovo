@@ -11,9 +11,13 @@ const corsOrigens = (process.env.CORS_ORIGINS
   .map((origem) => origem.trim())
   .filter(Boolean);
 
+// Em desenvolvimento o front pode subir em qualquer porta (Live Server usa 5500, 5501...),
+// então qualquer http://localhost:PORTA ou http://127.0.0.1:PORTA é aceito.
+const ORIGEM_LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
 const corsOptions = {
   origin(origem, callback) {
-    callback(null, !origem || corsOrigens.includes(origem));
+    callback(null, !origem || ORIGEM_LOCAL.test(origem) || corsOrigens.includes(origem));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   optionsSuccessStatus: 200

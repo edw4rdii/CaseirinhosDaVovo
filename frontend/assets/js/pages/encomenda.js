@@ -7,14 +7,13 @@ import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
 import { ligarUpload } from '../components/upload.js';
 import { ligarSeletorHorario } from '../components/seletor-horario.js';
 import { definirErroCampo, limparErroCampo } from '../components/campo.js';
-// import { criarEncomenda } from '../services/pedido-service.js';
-import { CHAVE_ULTIMO_PEDIDO } from '../services/pedido-service.js';
+import { criarEncomenda, CHAVE_ULTIMO_PEDIDO } from '../services/pedido-service.js';
 import { aplicarMascara, mascararTelefone } from '../utils/mascaras.js';
 import { paraInputData, formatarDataInput, converterDataParaISO } from '../utils/datas.js';
 import { validarObrigatorio, validarTelefone } from '../utils/validadores.js';
 
 const SEM_VALOR = '—';
-// const MENSAGEM_ERRO_ENVIO = 'Não foi possível registrar seu pedido agora. Seus dados foram mantidos, tente novamente em instantes.';
+const MENSAGEM_ERRO_ENVIO = 'Não foi possível registrar seu pedido agora. Seus dados foram mantidos, tente novamente em instantes.';
 
 const REGRAS = [
   ['tamanho', (d) => (d.tamanho ? '' : 'Escolha o tamanho do bolo.')],
@@ -103,7 +102,7 @@ function ligarFormulario(formulario) {
   marcarVazios(formulario);
   atualizarResumo(formulario);
 
-  ouvir(formulario, 'submit', (evento) => {
+  ouvir(formulario, 'submit', async (evento) => {
     evento.preventDefault();
 
     const valores = lerValores(formulario);
@@ -123,16 +122,8 @@ function ligarFormulario(formulario) {
       return;
     }
 
-    /* 
     esconderErroEnvio(formulario);
     await enviar(formulario, {
-      ...valores,
-      data: converterDataParaISO(valores.data),
-      foto: upload.obterArquivo(),
-    });
-    */
-
-    enviar(formulario, {
       ...valores,
       data: converterDataParaISO(valores.data),
       foto: upload.obterArquivo(),
@@ -250,8 +241,6 @@ function ligarDadosDoCliente(formulario, campoDe, entradaDe) {
   return { exibirCampos: () => { if (selecionar('[data-dados-bloco="campos"]', secao).classList.contains('oculto')) aplicar('editando'); } };
 }
 
-/*
-Fluxo anterior de envio real ao backend, mantido comentado enquanto a rota /pedidos não está ativa.
 function esconderErroEnvio(formulario) {
   selecionar('[data-encomenda="erro-envio"]', formulario).classList.add('oculto');
 }
@@ -268,27 +257,23 @@ async function enviar(formulario, valores) {
       numero: pedido.numero,
       status: pedido.status,
       telefone: valores.whatsapp,
-      resumo: montarResumo(formulario),
+      resumo: montarResumo(formulario, valores.foto),
     }, { temporario: true });
     window.location.assign('pedido-enviado.html');
   } catch (erro) {
     const aviso = selecionar('[data-encomenda="erro-envio"]', formulario);
-    aviso.textContent = erro.rede
-      ? 'Sem conexão com o servidor. Seus dados foram mantidos, verifique a internet e tente novamente.'
-      : MENSAGEM_ERRO_ENVIO;
+    aviso.textContent = mensagemDeErro(erro);
     aviso.classList.remove('oculto');
     botao.disabled = false;
     botao.textContent = rotulo;
   }
 }
-*/
 
-function enviar(formulario, valores) {
-  gravarArmazenado(CHAVE_ULTIMO_PEDIDO, {
-    demonstracao: true,
-    resumo: montarResumo(formulario, valores.foto),
-  }, { temporario: true });
-  window.location.assign('pedido-enviado.html');
+// Erros 400/413 trazem a mensagem do backend (ex.: "Arquivo maior que 4 MB"); o resto vira a mensagem genérica.
+function mensagemDeErro(erro) {
+  if (erro.rede) return 'Sem conexão com o servidor. Seus dados foram mantidos, verifique a internet e tente novamente.';
+  if ([400, 413].includes(erro.status)) return `${erro.message}. Corrija e tente novamente.`;
+  return MENSAGEM_ERRO_ENVIO;
 }
 
 iniciarEncomenda();

@@ -1,4 +1,5 @@
 import { requisitar, ErroApi } from './api.js';
+import { enviarImagem } from './upload-service.js';
 
 export const CHAVE_ULTIMO_PEDIDO = 'caseirinhos:ultimoPedido';
 
@@ -8,33 +9,38 @@ export const ROTULOS_STATUS = Object.freeze({
   recusado: 'Recusado',
 });
 
-// DEPENDE DO BACKEND (rota ainda não implementada: routes/index.js tem "/pedidos" comentado).
-// Contrato proposto:
-//   POST {apiBase}/pedidos  (multipart/form-data)
-//   campos: tipo="encomenda", tamanhoKg, sabor, recheio, tema, mensagem, descricao, restricoes,
-//           data (AAAA-MM-DD), horario (HH:MM), recebimento ("retirada" | "entrega"),
-//           clienteNome, clienteTelefone (só dígitos), foto (arquivo opcional)
-//   resposta de sucesso: 201 { numero, status }  — status inicial "pendente"
+// Encomenda de bolo (tela encomenda.html), em dois passos:
+//   1. se houver foto: POST /api/uploads → url da imagem
+//   2. POST /api/pedidos (JSON) { cliente, tipo, dataEntrega, encomenda: { ..., fotoUrl } }
+//      → 201 { numero, status: "pendente", ... }
 // O número do pedido vem sempre do backend; a tela de sucesso só abre se ele vier na resposta.
 export async function criarEncomenda(dados) {
-  const corpo = new FormData();
-  corpo.append('tipo', 'encomenda');
-  corpo.append('tamanhoKg', dados.tamanho);
-  corpo.append('sabor', dados.sabor);
-  corpo.append('recheio', dados.recheio);
-  corpo.append('data', dados.data);
-  corpo.append('horario', dados.horario);
-  corpo.append('recebimento', dados.recebimento);
-  corpo.append('clienteNome', dados.nome);
-  corpo.append('clienteTelefone', dados.whatsapp.replace(/\D/g, ''));
-  ['tema', 'mensagem', 'descricao', 'restricoes'].forEach((campo) => {
-    if (dados[campo]) corpo.append(campo, dados[campo]);
-  });
-  if (dados.foto) corpo.append('foto', dados.foto);
+  const fotoUrl = dados.foto ? await enviarImagem(dados.foto) : undefined;
+  const opcional = (valor) => valor || undefined; // campo vazio não é enviado
 
-  const resposta = await requisitar('/pedidos', { metodo: 'POST', corpo });
+  const corpo = {
+    cliente: { nome: dados.nome, telefone: dados.whatsapp.replace(/\D/g, '') },
+    tipo: dados.recebimento,                       // "retirada" | "entrega"
+    dataEntrega: `${dados.data}T${dados.horario}`, // AAAA-MM-DDTHH:MM
+    encomenda: {
+      tamanho: `${dados.tamanho} kg`,
+      sabor: dados.sabor,
+      recheio: dados.recheio,
+      tema: opcional(dados.tema),
+      mensagem: opcional(dados.mensagem),
+      descricao: opcional(dados.descricao),
+      restricoes: opcional(dados.restricoes),
+      fotoUrl,
+    },
+  };
+
+  const resposta = await requisitar('/pedidos', {
+    metodo: 'POST',
+    corpo: JSON.stringify(corpo),
+    cabecalhos: { 'Content-Type': 'application/json' },
+  });
   if (resposta?.numero === undefined || resposta?.numero === null) {
     throw new ErroApi('O servidor não confirmou o registro do pedido.');
   }
-  return { numero: resposta.numero, status: resposta.status ?? 'pendente' };
+  return { numero: resposta.numero, status: resposta.status };
 }

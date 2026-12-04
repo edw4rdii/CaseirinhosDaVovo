@@ -198,7 +198,7 @@ Como MongoDB não impõe esquema, **este documento é o contrato**: todos devem 
   encomenda: {                      // bolo sob encomenda (encomenda.html); null quando o pedido é de itens
     tamanho: "2 kg", sabor: "Chocolate", recheio: "Brigadeiro com morango",
     tema: "Unicórnio", mensagem: "Parabéns, Ana!", descricao: "...", restricoes: "Sem amendoim",
-    fotoUrl: ""                     // vazio até a decisão de upload (seção 8)
+    fotoUrl: "https://.../api/uploads/<id>"   // opcional: URL devolvida por POST /api/uploads (seção 8)
   },
   total: 13000 | null,              // itens: calculado no servidor; encomenda: null ("a confirmar") até o orçamento
   orcamento: { valor: 13000, mensagem: "...", enviadoEm: Date } | null,              // ao ir para aguardando_cliente
@@ -323,7 +323,8 @@ ou, para bolo sob encomenda, `encomenda` no lugar de `itens` (o total fica `null
 
 ```json
 "encomenda": { "tamanho": "2 kg", "sabor": "Chocolate", "recheio": "Brigadeiro com morango",
-               "tema": "Unicórnio", "mensagem": "Parabéns!", "descricao": "...", "restricoes": "Sem amendoim" }
+               "tema": "Unicórnio", "mensagem": "Parabéns!", "descricao": "...", "restricoes": "Sem amendoim",
+               "fotoUrl": "https://.../api/uploads/<id>" }   // fotoUrl opcional: enviar a imagem antes em POST /api/uploads
 ```
 
 Corpos do `PATCH /status`:
@@ -389,7 +390,9 @@ Se a produção ficar dentro do pedido (proposta da seção 4.1), este módulo q
 
 ```
 1. Cliente monta o pedido em pages/loja/encomenda.html
-2. JS da página chama pedidoService.criar(dados)   → POST /api/pedidos (com "encomenda")
+2. encomenda.js chama criarEncomenda(dados) (services/pedido-service.js):
+     - se tem foto: enviarImagem() (services/upload-service.js) → POST /api/uploads → url
+     - depois                                                    → POST /api/pedidos (JSON, com "encomenda")
 3. validarPedidoLoja confere o body (400 se inválido; item avulso não é aceito pela loja)
 4. pedido.controller → pedido.service.criar(dados, "loja"):
      - itens: preço vem do catálogo e o total é calculado no SERVIDOR
