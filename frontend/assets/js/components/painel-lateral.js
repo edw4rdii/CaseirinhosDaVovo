@@ -32,10 +32,23 @@ function nomeArquivoDaUrl(url) {
   }
 }
 
+function obterValorOrcamento(pedido) {
+  if (!pedido.orcamento) {
+    return { valorBase: null, descricaoBase: 'Defina o valor pelos adicionais abaixo.' };
+  }
+  return {
+    valorBase: pedido.orcamento.valor / 100,
+    descricaoBase: pedido.orcamento.mensagem
+      ? `Orçamento enviado: ${pedido.orcamento.mensagem}`
+      : 'Orçamento enviado ao cliente.',
+  };
+}
+
 // Pedidos de encomenda carregam os campos (tamanho, sabor...) direto da API;
 // pedidos do catálogo não têm esses campos, então eles aparecem como "Não se aplica".
 function obterDetalhes(pedido) {
   const encomenda = pedido.encomenda;
+  const { valorBase, descricaoBase } = obterValorOrcamento(pedido);
 
   if (encomenda) {
     return {
@@ -55,8 +68,8 @@ function obterDetalhes(pedido) {
         ? { nome: nomeArquivoDaUrl(encomenda.fotoUrl), tamanho: 'Imagem enviada pelo cliente' }
         : null,
       avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
-      valorBase: null,
-      descricaoBase: 'Defina o valor pelos adicionais abaixo.',
+      valorBase,
+      descricaoBase,
       adicionais: [],
       descricaoMensagem: `bolo (${encomenda.tamanho}, ${encomenda.sabor})`,
     };
@@ -78,8 +91,8 @@ function obterDetalhes(pedido) {
     descricaoCliente: itens.map((item) => `${item.quantidade}x ${item.nome}`).join(', ') || pedido.resumo,
     arquivo: null,
     avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
-    valorBase: null,
-    descricaoBase: 'Defina o valor pelos adicionais abaixo.',
+    valorBase,
+    descricaoBase,
     adicionais: [],
     descricaoMensagem: `${pedido.tipo.toLocaleLowerCase('pt-BR')} (${pedido.resumo})`,
   };
