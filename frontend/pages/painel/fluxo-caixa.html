@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel da loja | Fluxo de Caixa</title>
+    <link rel="stylesheet" href="../../assets/css/base/tokens.css" />
+    <link rel="stylesheet" href="../../assets/css/base/reset.css" />
+    <link rel="stylesheet" href="../../assets/css/base/typography.css" />
+    <link rel="stylesheet" href="../../assets/css/base/layout.css" />
+    <link rel="stylesheet" href="../../assets/css/base/utilities.css" />
+    <link rel="stylesheet" href="../../assets/css/base/responsive.css" />
+    <link rel="stylesheet" href="../../assets/css/components/botao.css" />
+    <link rel="stylesheet" href="../../assets/css/components/cabecalho.css" />
+    <link rel="stylesheet" href="../../assets/css/components/rodape.css" />
+    <link rel="stylesheet" href="../../assets/css/components/campo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/link.css" />
+    <link rel="stylesheet" href="../../assets/css/components/abas.css" />
+    <link rel="stylesheet" href="../../assets/css/components/cartao-resumo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/etiqueta-status.css" />
+    <link rel="stylesheet" href="../../assets/css/components/etiqueta-tipo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/opcao-selecionavel.css" />
+    <link rel="stylesheet" href="../../assets/css/components/aviso.css" />
+    <link rel="stylesheet" href="../../assets/css/components/modal.css" />
+    <link rel="stylesheet" href="../../assets/css/components/upload.css" />
+    <link rel="stylesheet" href="../../assets/css/pages/painel-fluxo-caixa.css" />
+    <script type="module" src="../../assets/js/pages/painel-fluxo-caixa.js"></script>
+  </head>
+  <body class="pagina-painel-fluxo-caixa" data-raiz="../../">
+    <div data-parcial="header-painel"></div>
+
+    <main id="conteudo" class="painel-fluxo-caixa container">
+      <section class="painel-fluxo-caixa__introducao" aria-labelledby="fluxo-caixa-titulo">
+        <div>
+          <h1 class="titulo-pagina" id="fluxo-caixa-titulo">Fluxo de Caixa</h1>
+          <p>Acompanhe as entradas e saídas da sua loja, filtre por período e confira os lançamentos.</p>
+        </div>
+        <div class="painel-fluxo-caixa__acoes">
+          <a class="botao botao--contorno painel-fluxo-caixa__botao-pedidos" href="pedidos.html">Pedidos</a>
+          <div class="painel-fluxo-caixa__adicionar" data-menu-lancamento>
+            <button class="botao botao--primario" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-lancamento" data-adicionar-lancamento>
+              Adicionar lançamento
+            </button>
+            <div class="painel-fluxo-caixa__menu-lancamento" id="menu-lancamento" role="group" aria-label="Tipo de lançamento" hidden>
+              <button type="button" data-novo-lancamento="entrada">
+                <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--entrada" aria-hidden="true">+</span>
+                <span>Nova entrada</span>
+              </button>
+              <button type="button" data-novo-lancamento="saida">
+                <span class="painel-fluxo-caixa__menu-icone painel-fluxo-caixa__menu-icone--saida" aria-hidden="true">−</span>
+                <span>Nova saída</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <p class="aviso oculto" role="status" aria-live="polite" data-fluxo-caixa-feedback></p>
+
+      <section class="painel-fluxo-caixa__indicadores" aria-label="Resumo financeiro do período" data-indicadores>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Saldo atual</h2>
+          <p class="cartao-resumo__valor" data-saldo-atual>R$ 12.740,00</p>
+          <p class="cartao-resumo__detalhe">Dinheiro disponível hoje</p>
+        </article>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Entradas</h2>
+          <p class="cartao-resumo__valor" data-total-entradas>R$ 0,00</p>
+          <p class="cartao-resumo__detalhe" data-contagem-entradas>0 lançamentos</p>
+        </article>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Saídas</h2>
+          <p class="cartao-resumo__valor" data-total-saidas>R$ 0,00</p>
+          <p class="cartao-resumo__detalhe" data-contagem-saidas>0 lançamentos</p>
+        </article>
+        <article class="cartao-resumo">
+          <h2 class="cartao-resumo__titulo">Resultado do período</h2>
+          <p class="cartao-resumo__valor" data-resultado-periodo>R$ 0,00</p>
+          <p class="cartao-resumo__detalhe" data-pendencias> A receber R$ 0,00 · A pagar R$ 0,00</p>
+        </article>
+      </section>
+
+      <section class="painel-fluxo-caixa__filtros-cartao" aria-labelledby="filtros-titulo">
+        <div class="painel-fluxo-caixa__filtros-cabecalho">
+          <h2 id="filtros-titulo">Filtros</h2>
+          <button class="painel-fluxo-caixa__limpar" type="button" data-limpar-filtros>Limpar filtros</button>
+        </div>
+
+        <div class="painel-fluxo-caixa__periodos" role="group" aria-label="Período rápido">
+          <button class="painel-fluxo-caixa__periodo" type="button" data-periodo="hoje">Hoje</button>
+          <button class="painel-fluxo-caixa__periodo" type="button" data-periodo="sete-dias">7 dias</button>
+          <button class="painel-fluxo-caixa__periodo" type="button" data-periodo="mes" aria-pressed="true">Este mês</button>
+        </div>
+
+        <div class="painel-fluxo-caixa__campos-filtro">
+          <div class="campo">
+            <label class="campo__rotulo" for="fluxo-data-inicial">Data inicial</label>
+            <div class="campo__controle">
+              <input class="campo__input campo__input--compacto campo__input--data-hora" id="fluxo-data-inicial" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" value="01/10/2026" data-data-inicial />
+              <input class="campo__seletor-nativo" type="date" lang="pt-BR" value="2026-10-01" data-calendario-inicial tabindex="-1" aria-hidden="true" />
+              <svg class="campo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+            </div>
+          </div>
+          <div class="campo">
+            <label class="campo__rotulo" for="fluxo-data-final">Data final</label>
+            <div class="campo__controle">
+              <input class="campo__input campo__input--compacto campo__input--data-hora" id="fluxo-data-final" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" value="31/10/2026" data-data-final />
+              <input class="campo__seletor-nativo" type="date" lang="pt-BR" value="2026-10-31" data-calendario-final tabindex="-1" aria-hidden="true" />
+              <svg class="campo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+            </div>
+          </div>
+          <div class="campo">
+            <label class="campo__rotulo" for="fluxo-categoria">Categoria</label>
+            <select class="campo__input campo__input--compacto campo__input--select" id="fluxo-categoria" data-categoria>
+              <option value="">Todas as categorias</option>
+            </select>
+          </div>
+          <div class="campo painel-fluxo-caixa__busca-campo">
+            <label class="campo__rotulo" for="fluxo-busca">Buscar por descrição</label>
+            <input class="campo__input campo__input--compacto" id="fluxo-busca" type="search" placeholder="Ex.: venda, ingredientes..." data-busca />
+          </div>
+        </div>
+      </section>
+
+      <section class="painel-fluxo-caixa__resultados" aria-label="Lançamentos financeiros">
+        <div class="painel-fluxo-caixa__filtros-aplicados" data-filtros-aplicados hidden>
+          <h2>Filtros aplicados</h2>
+          <div class="painel-fluxo-caixa__chips" data-chips-filtro></div>
+        </div>
+
+        <div class="painel-fluxo-caixa__barra-lista">
+          <div class="abas" role="group" aria-label="Filtrar lançamentos por tipo" data-abas-tipo>
+            <button class="aba" type="button" data-tipo="" aria-pressed="true">Todos <span class="aba__contador" data-contagem-todos>0</span></button>
+            <button class="aba" type="button" data-tipo="entrada" aria-pressed="false">Entradas <span class="aba__contador" data-contagem-entradas-aba>0</span></button>
+            <button class="aba" type="button" data-tipo="saida" aria-pressed="false">Saídas <span class="aba__contador" data-contagem-saidas-aba>0</span></button>
+          </div>
+          <div class="painel-fluxo-caixa__ordenacao">
+            <label class="sr-only" for="fluxo-ordenacao">Ordenar lançamentos</label>
+            <select class="campo__input campo__input--compacto campo__input--select" id="fluxo-ordenacao" data-ordenacao>
+              <option value="recentes">Mais recentes</option>
+              <option value="antigos">Mais antigos</option>
+              <option value="maior-valor">Maior valor</option>
+              <option value="menor-valor">Menor valor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="painel-fluxo-caixa__tabela-rolagem">
+          <table class="painel-fluxo-caixa__tabela">
+            <caption class="sr-only">Lançamentos do fluxo de caixa</caption>
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Situação</th>
+                <th scope="col" class="painel-fluxo-caixa__coluna-valor">Valor</th>
+                <th scope="col" class="painel-fluxo-caixa__coluna-acoes">Ações</th>
+              </tr>
+            </thead>
+            <tbody data-lancamentos></tbody>
+          </table>
+        </div>
+
+        <div class="painel-fluxo-caixa__totais" aria-live="polite">
+          <p data-total-lancamentos>Todos os 0 lançamentos filtrados</p>
+          <p><span>Entradas</span><strong data-subtotal-entradas>+ R$ 0,00</strong></p>
+          <p><span>Saídas</span><strong data-subtotal-saidas>− R$ 0,00</strong></p>
+          <p class="painel-fluxo-caixa__resultado-total"><span>Resultado</span><strong data-subtotal-resultado>R$ 0,00</strong></p>
+        </div>
+
+        <div class="painel-fluxo-caixa__paginacao">
+          <p class="painel-fluxo-caixa__contagem" data-contagem-pagina aria-live="polite">Mostrando 0 de 0 lançamentos</p>
+          <div class="painel-fluxo-caixa__controles-pagina">
+            <span data-pagina-atual>Página 1 de 1</span>
+            <button class="painel-fluxo-caixa__pagina" type="button" aria-label="Página anterior" data-pagina-anterior disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"></path></svg>
+            </button>
+            <button class="painel-fluxo-caixa__pagina" type="button" aria-label="Próxima página" data-pagina-proxima disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"></path></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div data-parcial="footer-auth"></div>
+    <div data-parcial="painel/modal-lancamento"></div>
+    <div data-parcial="painel/lancamento-detalhe"></div>
+    <div data-parcial="painel/modal-excluir-lancamento"></div>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+<dialog class="modal-recusar-pedido" aria-labelledby="modal-recusar-pedido-titulo" data-modal-recusar-pedido>
+  <div class="modal-recusar-pedido__estrutura">
+    <header class="modal-recusar-pedido__cabecalho">
+      <h2 class="modal-recusar-pedido__titulo" id="modal-recusar-pedido-titulo">Recusar pedido</h2>
+      <button class="modal-enviar-orcamento__fechar" type="button" aria-label="Fechar recusa do pedido" data-modal-recusar-fechar>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </header>
+
+    <p class="aviso aviso--erro oculto" role="alert" data-modal-recusar-erro></p>
+
+    <div class="campo modal-recusar-pedido__campo" data-campo-motivo>
+      <label class="campo__rotulo" for="modal-recusar-pedido-motivo">Motivo da recusa</label>
+      <select class="campo__input campo__input--select" id="modal-recusar-pedido-motivo" aria-describedby="modal-recusar-pedido-erro-motivo" data-modal-recusar-motivo>
+        <option value="">Selecione um motivo</option>
+        <option value="data">Indisponibilidade na data solicitada</option>
+        <option value="capacidade">Limite de produção atingido</option>
+        <option value="produto">Produto indisponível</option>
+        <option value="outro">Outro motivo</option>
+      </select>
+      <p class="campo__mensagem oculto" id="modal-recusar-pedido-erro-motivo" aria-live="polite" data-campo-mensagem></p>
+    </div>
+
+    <section class="modal-recusar-pedido__mensagem-secao" aria-labelledby="modal-recusar-pedido-mensagem-rotulo">
+      <label class="modal-recusar-pedido__mensagem-rotulo" id="modal-recusar-pedido-mensagem-rotulo" for="modal-recusar-pedido-mensagem">Mensagem ao cliente</label>
+      <textarea class="campo__input campo__area modal-recusar-pedido__mensagem" id="modal-recusar-pedido-mensagem" maxlength="500" data-modal-recusar-mensagem></textarea>
+      <p class="modal-recusar-pedido__contador" aria-live="polite"><span data-modal-recusar-contador>0</span>/500</p>
+    </section>
+
+    <div class="modal-recusar-pedido__proposta">
+      <label class="modal-recusar-pedido__alternancia">
+        <input class="modal-recusar-pedido__controle" type="checkbox" role="switch" checked aria-controls="modal-recusar-pedido-data-hora" data-modal-recusar-propor-data />
+        <span class="modal-recusar-pedido__trilho" aria-hidden="true"><span></span></span>
+        <span class="modal-recusar-pedido__alternancia-titulo">Propor outra data</span>
+      </label>
+      <p class="modal-recusar-pedido__proposta-descricao">O cliente poderá escolher um novo dia e horário para a encomenda.</p>
+    </div>
+
+    <div class="modal-recusar-pedido__data-hora" id="modal-recusar-pedido-data-hora" data-modal-recusar-data-hora>
+      <div class="campo modal-recusar-pedido__campo" data-campo-data>
+        <label class="campo__rotulo" for="modal-recusar-pedido-data">Nova data</label>
+        <div class="campo__controle">
+          <input class="campo__input" id="modal-recusar-pedido-data" type="date" value="2026-11-21" aria-describedby="modal-recusar-pedido-erro-data" data-modal-recusar-data />
+          <svg class="campo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
+        </div>
+        <p class="campo__mensagem oculto" id="modal-recusar-pedido-erro-data" aria-live="polite" data-campo-mensagem></p>
+      </div>
+      <div class="campo modal-recusar-pedido__campo" data-campo-horario>
+        <label class="campo__rotulo" for="modal-recusar-pedido-horario">Novo horário</label>
+        <div class="campo__controle">
+          <input class="campo__input campo__input--data-hora" id="modal-recusar-pedido-horario" type="text" inputmode="numeric" autocomplete="off" placeholder="HH:MM" maxlength="5" data-horario-valor />
+          <button class="campo__botao-icone" type="button" aria-label="Selecionar horário" aria-expanded="false" aria-controls="modal-recusar-pedido-seletor-horario" data-horario-abrir>
+            <svg class="campo__icone campo__icone--botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </button>
+          <div class="campo__seletor-horario oculto" id="modal-recusar-pedido-seletor-horario" role="group" aria-label="Selecionar horário" aria-hidden="true" data-seletor-horario>
+            <label class="campo__seletor-coluna">Hora
+              <select class="campo__seletor-opcoes" size="5" aria-label="Hora" data-horario-hora></select>
+            </label>
+            <span aria-hidden="true">:</span>
+            <label class="campo__seletor-coluna">Minuto
+              <select class="campo__seletor-opcoes" size="5" aria-label="Minuto" data-horario-minuto></select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="modal-recusar-pedido__acoes">
+      <button class="botao botao--contorno modal-recusar-pedido__voltar" type="button" data-modal-recusar-voltar>Voltar</button>
+      <button class="botao botao--primario modal-recusar-pedido__confirmar" type="button" data-modal-recusar-confirmar>Recusar pedido</button>
+    </footer>
+  </div>
+</dialog>

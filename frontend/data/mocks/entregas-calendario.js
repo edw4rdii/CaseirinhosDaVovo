@@ -47,12 +47,4 @@ export const ENTREGAS_DEMONSTRATIVAS = [
     resumo: 'Torta G',
     status: 'producao',
   },
-  {
-    pedidoId: 'pedido-demo-1074',
-    cliente: 'Paulo',
-    data: '2026-10-01',
-    horario: '15:00',
-    resumo: 'Torta G',
-    status: 'producao',
-  }
 ];

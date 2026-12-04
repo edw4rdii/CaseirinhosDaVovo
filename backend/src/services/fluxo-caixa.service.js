@@ -1,6 +1,7 @@
 import ErroHttp from "../utils/erro-http.js";
 import * as repositorio from "../repositories/fluxo-caixa.repository.js";
 import { paraDataBR, inicioDoDiaBR, fimDoDiaBR } from "../utils/datas.js";
+import { validarFiltrosFluxoCaixa } from "../validators/fluxo-caixa-query.validator.js";
 
 // Regras de negócio do fluxo de caixa. Não conhece req/res nem o MongoDB direto.
 
@@ -18,11 +19,11 @@ function montarFiltro({ tipo, categoria, dataInicio, dataFim }) {
 }
 
 export async function listar(query) {
-  return repositorio.listar(montarFiltro(query));
+  return repositorio.listar(montarFiltro(validarFiltrosFluxoCaixa(query)));
 }
 
 export async function resumo(query) {
-  const somas = await repositorio.somarPorTipo(montarFiltro(query));
+  const somas = await repositorio.somarPorTipo(montarFiltro(validarFiltrosFluxoCaixa(query)));
   const entradas = somas.find((s) => s._id === "entrada")?.total ?? 0;
   const saidas = somas.find((s) => s._id === "saida")?.total ?? 0;
   return { entradas, saidas, saldo: entradas - saidas };
@@ -59,7 +60,29 @@ export async function atualizar(id, dados) {
   });
 }
 
+// Chamado pelo pedido.service quando um pedido é concluído.
+// Não duplica: se o pedido já tem lançamento, devolve o existente.
+export async function registrarEntradaDePedido(pedido) {
+  const agora = new Date();
+  return repositorio.inserirDoPedidoSeNaoExistir({
+    tipo: "entrada",
+    valor: pedido.total,
+    categoria: "venda",
+    descricao: `Pedido #${pedido.numero}`,
+    pedidoId: pedido._id,
+    data: agora,
+    criadoEm: agora,
+  });
+}
+
 export async function remover(id) {
-  const removido = await repositorio.remover(id);
-  if (!removido) throw new ErroHttp(404, "Lançamento não encontrado");
+  const existente = await repositorio.buscarPorId(id);
+  if (!existente) throw new ErroHttp(404, "Lançamento não encontrado");
+
+  // Mesma regra do atualizar: o que veio de um pedido não é mexido à mão.
+  if (existente.pedidoId) {
+    throw new ErroHttp(400, "Lançamento vinculado a um pedido não pode ser removido manualmente");
+  }
+
+  await repositorio.remover(id);
 }

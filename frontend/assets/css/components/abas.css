@@ -1,0 +1,41 @@
+.abas {
+  display: flex;
+  min-width: 0;
+}
+
+.aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  flex-shrink: 0;
+  padding: 14px 18px;
+  border-bottom: 3px solid transparent;
+  color: var(--cor-texto-secundario);
+  font-weight: var(--fonte-peso-semibold);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.aba:hover {
+  color: var(--cor-marrom);
+}
+
+.aba__contador {
+  padding: 2px var(--espaco-2);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-neutro-fundo);
+  color: var(--cor-neutro-texto);
+  font-size: var(--fonte-tamanho-pequeno);
+  font-weight: var(--fonte-peso-regular);
+  line-height: 18px;
+}
+
+.aba[aria-pressed='true'] {
+  border-bottom-color: var(--cor-desconto);
+  color: var(--cor-marrom);
+}
+
+.aba[aria-pressed='true'] .aba__contador {
+  background-color: var(--cor-marrom);
+  color: var(--cor-branco);
+}
