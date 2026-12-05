@@ -30,10 +30,10 @@ export function ligarModalExcluirLancamento({ aoExcluir }) {
   ouvir(dialogo, 'close', () => {
     document.documentElement.style.overflow = overflowAnterior;
   });
-  ouvir(confirmar, 'click', () => {
+  ouvir(confirmar, 'click', async () => {
     if (!lancamentoAtual) return;
     try {
-      aoExcluir(lancamentoAtual.id);
+      await aoExcluir(lancamentoAtual.id);
       dialogo.close();
     } catch (falha) {
       erro.textContent = falha instanceof Error

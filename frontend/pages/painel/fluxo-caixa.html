@@ -59,8 +59,8 @@
       <section class="painel-fluxo-caixa__indicadores" aria-label="Resumo financeiro do período" data-indicadores>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Saldo atual</h2>
-          <p class="cartao-resumo__valor" data-saldo-atual>R$ 12.740,00</p>
-          <p class="cartao-resumo__detalhe">Dinheiro disponível hoje</p>
+          <p class="cartao-resumo__valor" data-saldo-atual>R$ 0,00</p>
+          <p class="cartao-resumo__detalhe">Entradas − saídas de todo o histórico</p>
         </article>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Entradas</h2>
@@ -75,7 +75,7 @@
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Resultado do período</h2>
           <p class="cartao-resumo__valor" data-resultado-periodo>R$ 0,00</p>
-          <p class="cartao-resumo__detalhe" data-pendencias> A receber R$ 0,00 · A pagar R$ 0,00</p>
+          <p class="cartao-resumo__detalhe">Entradas − saídas do período filtrado</p>
         </article>
       </section>
 
@@ -95,16 +95,16 @@
           <div class="campo">
             <label class="campo__rotulo" for="fluxo-data-inicial">Data inicial</label>
             <div class="campo__controle">
-              <input class="campo__input campo__input--compacto campo__input--data-hora" id="fluxo-data-inicial" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" value="01/10/2026" data-data-inicial />
-              <input class="campo__seletor-nativo" type="date" lang="pt-BR" value="2026-10-01" data-calendario-inicial tabindex="-1" aria-hidden="true" />
+              <input class="campo__input campo__input--compacto campo__input--data-hora" id="fluxo-data-inicial" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" data-data-inicial />
+              <input class="campo__seletor-nativo" type="date" lang="pt-BR" data-calendario-inicial tabindex="-1" aria-hidden="true" />
               <svg class="campo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
             </div>
           </div>
           <div class="campo">
             <label class="campo__rotulo" for="fluxo-data-final">Data final</label>
             <div class="campo__controle">
-              <input class="campo__input campo__input--compacto campo__input--data-hora" id="fluxo-data-final" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" value="31/10/2026" data-data-final />
-              <input class="campo__seletor-nativo" type="date" lang="pt-BR" value="2026-10-31" data-calendario-final tabindex="-1" aria-hidden="true" />
+              <input class="campo__input campo__input--compacto campo__input--data-hora" id="fluxo-data-final" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" maxlength="10" data-data-final />
+              <input class="campo__seletor-nativo" type="date" lang="pt-BR" data-calendario-final tabindex="-1" aria-hidden="true" />
               <svg class="campo__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
             </div>
           </div>
@@ -152,7 +152,6 @@
                 <th scope="col">Data</th>
                 <th scope="col">Descrição</th>
                 <th scope="col">Categoria</th>
-                <th scope="col">Situação</th>
                 <th scope="col" class="painel-fluxo-caixa__coluna-valor">Valor</th>
                 <th scope="col" class="painel-fluxo-caixa__coluna-acoes">Ações</th>
               </tr>

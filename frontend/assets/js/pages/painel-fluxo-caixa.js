@@ -1,4 +1,4 @@
-import { CATEGORIAS_POR_TIPO, DATA_REFERENCIA_FLUXO_CAIXA } from '../../../data/mocks/lancamentos-fluxo-caixa.js';
+import { CATEGORIAS_POR_TIPO, ROTULO_CATEGORIA } from '../services/fluxo-caixa-categorias.js';
 import { montarParciais } from '../core/partials.js';
 import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
@@ -6,25 +6,18 @@ import { ligarModalLancamento } from '../components/modal-lancamento.js';
 import { ligarDetalheLancamento } from '../components/lancamento-detalhe.js';
 import { ligarModalExcluirLancamento } from '../components/modal-excluir-lancamento.js';
 import {
-  adicionarLancamentoFluxoCaixa,
-  atualizarLancamentoFluxoCaixa,
-  excluirLancamentoFluxoCaixa,
-  obterLancamentosFluxoCaixa,
+  adicionarLancamento,
+  atualizarLancamento,
+  excluirLancamento,
+  obterLancamentos,
   resumirLancamentos,
-} from '../services/fluxo-caixa-service.js';
+} from '../services/fluxo-caixa-api-service.js';
 import { aplicarMascara } from '../utils/mascaras.js';
-import { converterDataParaISO, formatarDataInput } from '../utils/datas.js';
+import { converterDataParaISO, formatarDataInput, paraInputData } from '../utils/datas.js';
 import { formatarMoeda } from '../utils/formatadores.js';
 
 const ITENS_POR_PAGINA = 7;
-const SALDO_INICIAL_DEMONSTRATIVO = 7460;
 const FORMATADOR_DATA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
-const ROTULOS_STATUS = {
-  pago: 'Pago',
-  'a-pagar': 'A pagar',
-  'a-receber': 'A receber',
-  vencido: 'Vencido',
-};
 
 export async function iniciarPainelFluxoCaixa() {
   await montarParciais();
@@ -34,7 +27,7 @@ export async function iniciarPainelFluxoCaixa() {
 
   let lancamentos;
   try {
-    lancamentos = obterLancamentosFluxoCaixa();
+    lancamentos = await obterLancamentos();
   } catch (erro) {
     console.error(erro);
     mostrarFeedback(elementos.feedback, erro.message, true);
@@ -52,22 +45,19 @@ export async function iniciarPainelFluxoCaixa() {
     ordenacao: 'recentes',
     pagina: 1,
   };
-  const mesReferencia = DATA_REFERENCIA_FLUXO_CAIXA.slice(0, 7);
-  if (lancamentos.every((lancamento) => lancamento.data.startsWith(mesReferencia))) {
-    aplicarPeriodo(estado, 'mes');
-  }
+  aplicarPeriodo(estado, 'mes');
   elementos.dataInicial.value = formatarDataInput(estado.dataInicial);
   elementos.dataFinal.value = formatarDataInput(estado.dataFinal);
   elementos.calendarioInicial.value = estado.dataInicial;
   elementos.calendarioFinal.value = estado.dataFinal;
 
   const modalLancamento = ligarModalLancamento({
-    aoSalvar(dados) {
+    async aoSalvar(dados) {
       const editando = Boolean(dados.id);
-      if (editando) atualizarLancamentoFluxoCaixa(dados.id, dados);
-      else adicionarLancamentoFluxoCaixa(dados);
+      if (editando) await atualizarLancamento(dados.id, dados);
+      else await adicionarLancamento(dados);
 
-      dadosLancamentos.lista = obterLancamentosFluxoCaixa();
+      dadosLancamentos.lista = await obterLancamentos();
       limparFiltros(elementos, estado);
       renderizar(elementos, estado, dadosLancamentos.lista);
       mostrarFeedback(
@@ -78,16 +68,16 @@ export async function iniciarPainelFluxoCaixa() {
   });
   const detalheLancamento = ligarDetalheLancamento();
   const modalExcluirLancamento = ligarModalExcluirLancamento({
-    aoExcluir(id) {
-      excluirLancamentoFluxoCaixa(id);
-      dadosLancamentos.lista = obterLancamentosFluxoCaixa();
+    async aoExcluir(id) {
+      await excluirLancamento(id);
+      dadosLancamentos.lista = await obterLancamentos();
       limparFiltros(elementos, estado);
       renderizar(elementos, estado, dadosLancamentos.lista);
       mostrarFeedback(elementos.feedback, 'Lançamento excluído com sucesso.');
     },
   });
 
-  preencherCategorias(elementos.categoria, lancamentos);
+  preencherCategorias(elementos.categoria);
   ligarEventos(elementos, estado, dadosLancamentos, modalLancamento, detalheLancamento, modalExcluirLancamento);
   renderizar(elementos, estado, dadosLancamentos.lista);
 }
@@ -117,7 +107,6 @@ function obterElementos() {
     contagemEntradas: selecionar('[data-contagem-entradas]'),
     contagemSaidas: selecionar('[data-contagem-saidas]'),
     resultadoPeriodo: selecionar('[data-resultado-periodo]'),
-    pendencias: selecionar('[data-pendencias]'),
     totalLancamentos: selecionar('[data-total-lancamentos]'),
     subtotalEntradas: selecionar('[data-subtotal-entradas]'),
     subtotalSaidas: selecionar('[data-subtotal-saidas]'),
@@ -129,16 +118,11 @@ function obterElementos() {
   };
 }
 
-function preencherCategorias(seletor, lancamentos) {
-  const categorias = [...new Set([
-    ...CATEGORIAS_POR_TIPO.entrada,
-    ...CATEGORIAS_POR_TIPO.saida,
-    ...lancamentos.map((lancamento) => lancamento.categoria),
-  ])]
-    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+function preencherCategorias(seletor) {
+  const categorias = [...new Set([...CATEGORIAS_POR_TIPO.entrada, ...CATEGORIAS_POR_TIPO.saida])];
   seletor.append(...categorias.map((categoria) => criarElemento('option', {
     atributos: { value: categoria },
-    texto: categoria,
+    texto: ROTULO_CATEGORIA[categoria] ?? categoria,
   })));
 }
 
@@ -264,7 +248,7 @@ function ligarCampoData(campo, seletorNativo, aoAlterar) {
 }
 
 function aplicarPeriodo(estado, periodo) {
-  const [ano, mes, dia] = DATA_REFERENCIA_FLUXO_CAIXA.split('-').map(Number);
+  const [ano, mes, dia] = paraInputData().split('-').map(Number);
   const dataReferencia = new Date(ano, mes - 1, dia);
   let inicial = new Date(dataReferencia);
   let final = new Date(dataReferencia);
@@ -312,9 +296,7 @@ function renderizar(elementos, estado, lancamentos) {
   const resumoTabela = resumirLancamentos(filtrados);
   const resumoGeral = resumirLancamentos(lancamentos);
 
-  elementos.saldoAtual.textContent = formatarMoeda(
-    SALDO_INICIAL_DEMONSTRATIVO + resumoGeral.totalEntradas - resumoGeral.totalSaidas,
-  );
+  elementos.saldoAtual.textContent = formatarMoeda(resumoGeral.totalEntradas - resumoGeral.totalSaidas);
   elementos.abas.forEach((aba) => {
     aba.setAttribute('aria-pressed', String(aba.dataset.tipo === estado.tipo));
   });
@@ -328,7 +310,6 @@ function renderizar(elementos, estado, lancamentos) {
   elementos.resultadoPeriodo.textContent = formatarResultado(
     resumoIndicadores.totalEntradas - resumoIndicadores.totalSaidas,
   );
-  elementos.pendencias.textContent = `A receber ${formatarMoeda(resumoIndicadores.totalAReceber)} · A pagar ${formatarMoeda(resumoIndicadores.totalAPagar)}`;
   elementos.totalLancamentos.textContent = filtrados.length === 1
     ? '1 lançamento filtrado'
     : `${filtrados.length} lançamentos filtrados`;
@@ -355,7 +336,7 @@ function filtrarLancamentos(lancamentos, estado, incluirTipo) {
     const correspondeCategoria = !estado.categoria || lancamento.categoria === estado.categoria;
     const correspondeDataInicial = !estado.dataInicial || lancamento.data >= estado.dataInicial;
     const correspondeDataFinal = !estado.dataFinal || lancamento.data <= estado.dataFinal;
-    const textoLancamento = normalizar(`${lancamento.descricao} ${lancamento.detalhe} ${lancamento.categoria}`);
+    const textoLancamento = normalizar(`${lancamento.descricao} ${lancamento.categoria}`);
     const correspondeBusca = !estado.consulta || textoLancamento.includes(estado.consulta);
     return correspondeTipo && correspondeCategoria && correspondeDataInicial && correspondeDataFinal && correspondeBusca;
   });
@@ -387,27 +368,17 @@ function criarLinhaLancamento(lancamento) {
   );
 
   const descricao = criarElemento('td', { classes: ['painel-fluxo-caixa__descricao'] });
-  descricao.append(
-    criarElemento('strong', { texto: lancamento.descricao }),
-    criarElemento('span', { texto: lancamento.detalhe }),
-  );
+  descricao.append(criarElemento('strong', { texto: lancamento.descricao }));
 
-  const etiquetaStatus = criarElemento('span', {
-    classes: ['etiqueta-status', `etiqueta-status--fluxo-${lancamento.status}`],
-    texto: ROTULOS_STATUS[lancamento.status],
-  });
   const valor = lancamento.tipo === 'entrada' ? `+ ${formatarMoeda(lancamento.valor)}` : `− ${formatarMoeda(lancamento.valor)}`;
 
-  const celulaStatus = criarElemento('td');
-  celulaStatus.append(etiquetaStatus);
   linha.append(
     celulaData,
     descricao,
     criarElemento('td', {
       classes: ['painel-fluxo-caixa__categoria'],
-      texto: lancamento.categoria,
+      texto: ROTULO_CATEGORIA[lancamento.categoria] ?? lancamento.categoria,
     }),
-    celulaStatus,
     criarElemento('td', {
       classes: ['painel-fluxo-caixa__valor', `painel-fluxo-caixa__valor--${lancamento.tipo}`],
       texto: valor,
@@ -419,10 +390,11 @@ function criarLinhaLancamento(lancamento) {
 
 function criarCelulaAcoes(lancamento) {
   const celula = criarElemento('td', { classes: ['painel-fluxo-caixa__acoes-linha'] });
+  const bloqueado = Boolean(lancamento.pedidoId);
   [
     { rotulo: 'Ver', acao: 'ver', habilitada: true },
-    { rotulo: 'Editar', acao: 'editar', habilitada: true },
-    { rotulo: 'Excluir', acao: 'excluir', habilitada: true },
+    { rotulo: 'Editar', acao: 'editar', habilitada: !bloqueado },
+    { rotulo: 'Excluir', acao: 'excluir', habilitada: !bloqueado },
   ].forEach(({ rotulo, acao, habilitada }) => {
     const atributos = {
       type: 'button',
@@ -431,7 +403,7 @@ function criarCelulaAcoes(lancamento) {
     if (habilitada) atributos['data-acao-lancamento'] = acao;
     else {
       atributos.disabled = '';
-      atributos.title = 'Disponível em uma próxima etapa';
+      atributos.title = 'Gerado automaticamente por um pedido, não pode ser alterado.';
     }
     celula.append(criarElemento('button', {
       classes: ['link', 'painel-fluxo-caixa__acao'],
@@ -446,7 +418,7 @@ function criarLinhaSemResultados() {
   const linha = criarElemento('tr');
   linha.append(criarElemento('td', {
     classes: ['painel-fluxo-caixa__sem-resultados'],
-    atributos: { colspan: '6' },
+    atributos: { colspan: '5' },
     texto: 'Nenhum lançamento corresponde aos filtros atuais.',
   }));
   return linha;
@@ -456,7 +428,7 @@ function criarLinhaEstadoVazio() {
   const linha = criarElemento('tr');
   const celula = criarElemento('td', {
     classes: ['painel-fluxo-caixa__estado-vazio'],
-    atributos: { colspan: '6' },
+    atributos: { colspan: '5' },
   });
   celula.append(
     criarElemento('strong', { texto: 'Nenhum lançamento cadastrado' }),
@@ -484,7 +456,7 @@ function renderizarFiltrosAplicados(elementos, estado) {
     });
   }
   if (estado.tipo) filtros.push({ chave: 'tipo', rotulo: estado.tipo === 'entrada' ? 'Entradas' : 'Saídas' });
-  if (estado.categoria) filtros.push({ chave: 'categoria', rotulo: estado.categoria });
+  if (estado.categoria) filtros.push({ chave: 'categoria', rotulo: ROTULO_CATEGORIA[estado.categoria] ?? estado.categoria });
   if (estado.consulta) filtros.push({ chave: 'busca', rotulo: `Busca: ${estado.consulta}` });
 
   elementos.filtrosAplicados.hidden = filtros.length === 0;
@@ -519,7 +491,7 @@ function chaveData(data) {
 }
 
 function normalizar(texto) {
-  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('pt-BR');
 }
 
 function capitalizar(texto) {
