@@ -3,6 +3,7 @@ import { selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { lerArmazenado, removerArmazenado } from '../core/armazenamento.js';
 import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
+import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import { CHAVE_ULTIMO_PEDIDO, ROTULOS_STATUS } from '../services/pedido-service.js';
 import { mascararTelefone } from '../utils/mascaras.js';
 
@@ -14,6 +15,7 @@ export async function iniciarPedidoEnviado() {
   }
 
   await montarParciais();
+  ligarMenuCategorias();
   identificarUsuarioNoCabecalho();
   preencher(pedido);
 

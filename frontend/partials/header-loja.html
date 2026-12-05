@@ -15,13 +15,72 @@
     </form>
 
     <nav class="cabecalho__atalhos" aria-label="Atalhos do usuário">
-      <a class="atalho" href="#atendimento">
-        <svg class="atalho__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 5.5h16v11H9l-5 3v-14Z" />
-          <path d="M8 9h8M8 12.5h5" />
-        </svg>
-        <span class="atalho__rotulo"><small>Central de</small><span class="atalho__destaque">Atendimento</span></span>
-      </a>
+      <div class="atalho-atendimento" data-atendimento-menu>
+        <button
+          class="atalho atalho-atendimento__gatilho"
+          type="button"
+          data-atendimento-gatilho
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="menu-atendimento"
+        >
+          <svg class="atalho__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5h16v11H9l-5 3v-14Z" />
+            <path d="M8 9h8M8 12.5h5" />
+          </svg>
+          <span class="atalho__rotulo"><small>Central de</small><span class="atalho__destaque">Atendimento</span></span>
+        </button>
+
+        <section class="menu-atendimento" id="menu-atendimento" aria-label="Informações de atendimento" aria-hidden="true" inert>
+          <div class="menu-atendimento__grupo">
+            <p class="menu-atendimento__titulo">Estamos no whatsapp</p>
+            <a class="menu-atendimento__linha" href="https://wa.me/5549999078922" target="_blank" rel="noopener noreferrer">
+              <svg class="menu-atendimento__icone menu-atendimento__icone--whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z" />
+                <path d="M8.2 7.8c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.3.1.5-.1.7l-.6.7c-.2.2-.2.4 0 .7.5.9 1.3 1.7 2.2 2.2.3.2.5.2.7 0l.7-.8c.2-.2.4-.3.7-.1l1.8.8c.3.1.4.3.4.5 0 .3-.2 1.2-.7 1.5-.5.4-1.1.6-1.8.5-1.1-.2-2.5-.9-3.8-2.1-1.2-1.1-2.1-2.5-2.4-3.6-.3-1 .1-1.9.4-2.2Z" />
+              </svg>
+              <strong>(49) 9 9907-8922</strong>
+            </a>
+          </div>
+
+          <div class="menu-atendimento__grupo">
+            <p class="menu-atendimento__titulo">Envie uma mensagem</p>
+            <a class="menu-atendimento__linha" href="mailto:caseirinhosdavovo@gmail.com">
+              <svg class="menu-atendimento__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+              <strong>caseirinhosdavovo@gmail.com</strong>
+            </a>
+          </div>
+
+          <div class="menu-atendimento__grupo menu-atendimento__grupo--horarios">
+            <p class="menu-atendimento__titulo">Horário de atendimento</p>
+            <div class="menu-atendimento__linha">
+              <svg class="menu-atendimento__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <p class="menu-atendimento__horarios">
+                Seg: 14h-19h<br />
+                Ter: 9h-11:30 / 13:30-18h<br />
+                Qua a sex: 9h-11:30 / 13:30-19h<br />
+                Sáb: 9h-11:30 / 13:30-18h<br />
+                Dom: 9h-11:30 / 13h-14h
+              </p>
+            </div>
+          </div>
+
+          <a class="menu-atendimento__enviar" href="https://wa.me/5549999078922" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m4 7 8 6 8-6" />
+            </svg>
+            Enviar mensagem
+          </a>
+        </section>
+      </div>
+
       <a class="atalho" href="pages/auth/login.html" data-cabecalho="usuario">
         <svg class="atalho__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="4" />

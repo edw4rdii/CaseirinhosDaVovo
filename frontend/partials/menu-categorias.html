@@ -1,15 +1,34 @@
 <nav class="menu-categorias" aria-label="Categorias">
+  <div class="menu-categorias__sobreposicao" aria-hidden="true"></div>
+
   <ul class="menu-categorias__lista container">
     <li>
-      <a class="menu-categorias__item menu-categorias__item--todas" href="#">
+      <button
+        class="menu-categorias__item menu-categorias__item--todas"
+        type="button"
+        data-menu-trigger="todas"
+        aria-haspopup="true"
+        aria-expanded="false"
+        aria-controls="menu-categorias-painel"
+      >
         <svg class="menu-categorias__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
         Todas as categorias
-      </a>
+      </button>
     </li>
-    <li><a class="menu-categorias__item" href="#bolos">Bolos</a></li>
-    <li><a class="menu-categorias__item" href="#docinhos">Docinhos</a></li>
-    <li><a class="menu-categorias__item" href="#ingredientes">Ingredientes</a></li>
+    <li><a class="menu-categorias__item" href="index.html#bolos" data-menu-trigger="bolos" aria-haspopup="true" aria-expanded="false" aria-controls="menu-categorias-painel">Bolos</a></li>
+    <li><a class="menu-categorias__item" href="index.html#cento-de-doces" data-menu-trigger="docinhos" aria-haspopup="true" aria-expanded="false" aria-controls="menu-categorias-painel">Docinhos</a></li>
+    <li><a class="menu-categorias__item" href="index.html#brownies-gourmet" data-menu-trigger="brownies" aria-haspopup="true" aria-expanded="false" aria-controls="menu-categorias-painel">Brownies</a></li>
   </ul>
+
+  <section class="menu-categorias__painel" id="menu-categorias-painel" aria-hidden="true" inert>
+    <aside class="menu-categorias__lateral" aria-label="Categorias disponíveis">
+      <ul class="menu-categorias__opcoes" data-menu-categorias></ul>
+    </aside>
+    <div class="menu-categorias__conteudo">
+      <h2 class="menu-categorias__titulo" data-menu-titulo></h2>
+      <div class="menu-categorias__grupos" data-menu-grupos aria-live="polite"></div>
+    </div>
+  </section>
 </nav>

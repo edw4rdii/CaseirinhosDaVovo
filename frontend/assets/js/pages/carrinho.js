@@ -1,6 +1,7 @@
 import { montarParciais } from '../core/partials.js';
 import { criarElemento, selecionar } from '../core/dom.js';
 import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
+import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import {
   definirQuantidadeCarrinho,
   esvaziarCarrinho,
@@ -11,6 +12,7 @@ import { formatarMoeda } from '../utils/formatadores.js';
 
 export async function iniciarCarrinho() {
   await montarParciais();
+  ligarMenuCategorias();
   identificarUsuarioNoCabecalho();
 
   const lista = selecionar('[data-carrinho-lista]');
