@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="../../assets/css/components/cabecalho.css" />
     <link rel="stylesheet" href="../../assets/css/components/menu-categorias.css" />
     <link rel="stylesheet" href="../../assets/css/components/rodape.css" />
+    <link rel="stylesheet" href="../../assets/css/components/campo.css" />
+    <link rel="stylesheet" href="../../assets/css/components/aviso.css" />
+    <link rel="stylesheet" href="../../assets/css/components/modal.css" />
     <link rel="stylesheet" href="../../assets/css/pages/carrinho.css" />
     <script type="module" src="../../assets/js/pages/carrinho.js" defer></script>
   </head>
@@ -42,7 +45,6 @@
             <path d="M5 8h6l4 23h21l5-16H13" />
             <circle cx="19" cy="39" r="2" />
             <circle cx="34" cy="39" r="2" />
-            <path d="M22 18h10M27 13v10" />
           </svg>
         </span>
         <h2 id="carrinho-vazio-titulo">Seu carrinho está vazio</h2>
@@ -64,10 +66,43 @@
             <strong data-carrinho-total>R$ 0,00</strong>
           </div>
           <p class="carrinho__nota">Entrega e confirmação do pedido serão combinadas na próxima etapa.</p>
-          <a class="botao botao--primario botao--bloco botao--grande" href="../../index.html">Continuar comprando</a>
+          <button class="botao botao--primario botao--bloco botao--grande" type="button" data-carrinho-finalizar>Finalizar Pedido</button>
         </aside>
       </div>
     </main>
+
+    <dialog class="modal-lancamento carrinho__checkout" aria-labelledby="carrinho-checkout-titulo" data-carrinho-modal>
+      <div class="modal-lancamento__estrutura">
+        <header class="modal-lancamento__cabecalho">
+          <div class="modal-lancamento__identificacao">
+            <h2 class="modal-lancamento__titulo" id="carrinho-checkout-titulo">Confirmar seus dados</h2>
+            <p class="modal-lancamento__descricao" data-checkout-descricao>Informe seu nome e WhatsApp para preparar o pedido.</p>
+          </div>
+          <button class="modal-lancamento__fechar" type="button" aria-label="Fechar confirmação" data-checkout-fechar>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </header>
+
+        <p class="aviso aviso--erro carrinho__checkout-feedback oculto" role="alert" data-checkout-feedback></p>
+
+        <form class="modal-lancamento__formulario" data-checkout-form novalidate>
+          <div class="campo" data-campo="nome">
+            <label class="campo__rotulo" for="checkout-nome">Nome completo</label>
+            <input class="campo__input" id="checkout-nome" name="nome" type="text" autocomplete="name" aria-describedby="checkout-nome-mensagem" required />
+            <p class="campo__mensagem oculto" id="checkout-nome-mensagem" data-campo-mensagem></p>
+          </div>
+          <div class="campo" data-campo="telefone">
+            <label class="campo__rotulo" for="checkout-telefone">WhatsApp com DDD</label>
+            <input class="campo__input" id="checkout-telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(49) 99999-9999" aria-describedby="checkout-telefone-mensagem" required />
+            <p class="campo__mensagem oculto" id="checkout-telefone-mensagem" data-campo-mensagem></p>
+          </div>
+          <div class="modal-lancamento__acoes">
+            <button class="botao botao--contorno modal-lancamento__voltar" type="button" data-checkout-fechar>Voltar ao carrinho</button>
+            <button class="botao botao--primario modal-lancamento__salvar" type="submit" data-checkout-confirmar>Confirmar pedido</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
 
     <div data-parcial="footer-loja"></div>
   </body>
