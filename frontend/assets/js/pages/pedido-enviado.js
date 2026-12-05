@@ -6,6 +6,7 @@ import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
 import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import { CHAVE_ULTIMO_PEDIDO, ROTULOS_STATUS } from '../services/pedido-service.js';
 import { mascararTelefone } from '../utils/mascaras.js';
+import { formatarDataHora } from '../utils/datas.js';
 import { formatarMoeda } from '../utils/formatadores.js';
 
 export async function iniciarPedidoEnviado() {
@@ -51,29 +52,61 @@ function preencher(pedido) {
 }
 
 function preencherPedidoCarrinho(pedido) {
+  if (String(pedido.numero).startsWith('LOCAL-')) {
+    preencherPedidoCarrinhoLocal(pedido);
+    return;
+  }
+
+  selecionar('#pedido-titulo').textContent = 'Pedido recebido!';
+  definir('numeroRotulo', 'Número do pedido:');
+  definir('telefone', mascararTelefone(pedido.telefone));
+  definir('carrinhoWhatsapp', mascararTelefone(pedido.telefone));
+  definir('carrinhoNome', String(pedido.nome));
+  definir('carrinhoQuantidadeItens', String(pedido.quantidadeItens));
+  definir('carrinhoTipo', pedido.tipo === 'entrega' ? 'Entrega' : 'Retirada na loja');
+  definir('carrinhoDataEntrega', formatarDataHora(pedido.dataEntrega));
+  definir('carrinhoCriadoEm', formatarDataHora(pedido.criadoEm));
+  definir('carrinhoTotal', formatarMoeda(pedido.subtotalCentavos / 100));
+  const linhaEndereco = selecionar('[data-pedido-carrinho-endereco]');
+  if (pedido.endereco) {
+    linhaEndereco.hidden = false;
+    definir('carrinhoEndereco', [
+      `${pedido.endereco.rua}, ${pedido.endereco.numero}`,
+      pedido.endereco.bairro,
+      pedido.endereco.complemento,
+    ].filter(Boolean).join(' · '));
+  }
+  selecionar('[data-pedido-texto]').textContent = `O pedido nº ${pedido.numero} foi registrado para ${pedido.nome}. A loja confirmará a disponibilidade e os detalhes pelo WhatsApp ${mascararTelefone(pedido.telefone)}.`;
+  document.title = 'Pedido recebido | Caseirinhos da Vovó';
+
+  selecionar('[data-pedido-encomenda]').hidden = true;
+  selecionar('[data-pedido-carrinho]').hidden = false;
+  selecionar('[data-pedido-aviso]').textContent = 'Seu pedido foi registrado e aguarda confirmação da loja. O total considera somente os produtos; eventuais custos de entrega serão combinados pelo WhatsApp.';
+  selecionar('[data-pedido="nova"]').href = '../../index.html';
+  selecionar('[data-pedido="nova"]').textContent = 'Fazer outro pedido';
+
+  const lista = selecionar('[data-pedido-itens]');
+  lista.replaceChildren(...pedido.itens.map(criarLinhaPedido));
+}
+
+function preencherPedidoCarrinhoLocal(pedido) {
   selecionar('#pedido-titulo').textContent = 'Pedido preparado!';
   definir('numeroRotulo', 'Identificador local (demonstração):');
   definir('telefone', mascararTelefone(pedido.telefone));
   definir('carrinhoWhatsapp', mascararTelefone(pedido.telefone));
   definir('carrinhoNome', String(pedido.nome));
   definir('carrinhoQuantidadeItens', String(pedido.quantidadeItens));
-  definir('carrinhoCriadoEm', new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  }).format(new Date(pedido.criadoEm)));
+  definir('carrinhoCriadoEm', formatarDataHora(pedido.criadoEm));
   definir('carrinhoTotal', formatarMoeda(pedido.subtotalCentavos / 100));
   selecionar('[data-pedido-texto]').textContent = `Resumo de demonstração preparado para ${pedido.nome}, com contato pelo WhatsApp ${mascararTelefone(pedido.telefone)}. Esta etapa ainda não envia os dados à loja.`;
   document.title = 'Pedido preparado | Caseirinhos da Vovó';
-
   selecionar('[data-pedido-encomenda]').hidden = true;
   selecionar('[data-pedido-carrinho]').hidden = false;
   selecionar('[data-pedido-aviso]').classList.add('aviso--atencao');
   selecionar('[data-pedido-aviso]').textContent = 'Demonstração local: este resumo ainda não foi enviado à loja nem registrado em um servidor. Nenhum pedido foi confirmado pela Caseirinhos da Vovó.';
   selecionar('[data-pedido="nova"]').href = '../../index.html';
   selecionar('[data-pedido="nova"]').textContent = 'Fazer outro pedido';
-
-  const lista = selecionar('[data-pedido-itens]');
-  lista.replaceChildren(...pedido.itens.map(criarLinhaPedido));
+  selecionar('[data-pedido-itens]').replaceChildren(...pedido.itens.map(criarLinhaPedido));
 }
 
 function criarLinhaPedido(item) {

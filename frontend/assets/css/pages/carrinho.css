@@ -209,6 +209,33 @@
   display: none;
 }
 
+.carrinho__checkout-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+
+.carrinho__checkout-endereco {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: var(--espaco-4);
+  gap: var(--espaco-4);
+  border: var(--borda-fina) solid var(--cor-borda-suave);
+  border-radius: var(--raio-pequeno);
+}
+
+.carrinho__checkout-endereco[hidden] {
+  display: none;
+}
+
+.carrinho__checkout-endereco legend {
+  padding-inline: var(--espaco-2);
+  color: var(--cor-marrom);
+  font-size: var(--fonte-tamanho-pequeno);
+  font-weight: var(--fonte-peso-semibold);
+}
+
 .carrinho__checkout .modal-lancamento__acoes {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
 }
@@ -335,6 +362,10 @@
   .carrinho__checkout .modal-lancamento__estrutura {
     gap: var(--espaco-4);
     padding: var(--espaco-5);
+  }
+
+  .carrinho__checkout-grade {
+    grid-template-columns: 1fr;
   }
 
   .carrinho__checkout .modal-lancamento__acoes {

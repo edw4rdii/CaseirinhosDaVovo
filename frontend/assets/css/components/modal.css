@@ -15,7 +15,8 @@
   box-shadow: 0 12px 36px rgba(45, 31, 22, 0.22);
 }
 
-.modal-recusar-pedido--seletor-aberto {
+.modal-recusar-pedido--seletor-aberto,
+.modal-lancamento--seletor-aberto {
   overflow: visible;
 }
 

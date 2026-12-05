@@ -4,6 +4,7 @@ import { ouvir } from '../core/eventos.js';
 import { obterSessao } from '../core/acesso.js';
 import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
 import { ligarMenuCategorias } from '../components/menu-categorias.js';
+import { ligarSeletorHorario } from '../components/seletor-horario.js';
 import { definirErroCampo, limparErroCampo } from '../components/campo.js';
 import {
   definirQuantidadeCarrinho,
@@ -11,9 +12,11 @@ import {
   obterResumoCarrinho,
   removerDoCarrinho,
 } from '../services/carrinho-service.js';
-import { CHAVE_ULTIMO_PEDIDO } from '../services/pedido-service.js';
+import { ErroApi } from '../services/api.js';
+import { CHAVE_ULTIMO_PEDIDO, criarPedidoCarrinho } from '../services/pedido-service.js';
 import { formatarMoeda } from '../utils/formatadores.js';
 import { mascararTelefone } from '../utils/mascaras.js';
+import { paraInputData } from '../utils/datas.js';
 import { validarObrigatorio, validarTelefone } from '../utils/validadores.js';
 
 const DDD_VALIDOS = new Set([
@@ -82,13 +85,23 @@ function ligarFinalizacao() {
   const feedback = selecionar('[data-checkout-feedback]', modal);
   const campoNome = selecionar('[data-campo="nome"]', formulario);
   const campoTelefone = selecionar('[data-campo="telefone"]', formulario);
+  const campoRecebimento = selecionar('[data-campo="recebimento"]', formulario);
   const entradaNome = selecionar('[name="nome"]', formulario);
   const entradaTelefone = selecionar('[name="telefone"]', formulario);
+  const entradaRecebimento = selecionar('[name="recebimento"]', formulario);
+  const entradaData = selecionar('[name="data"]', formulario);
+  const campoHorario = selecionar('[data-campo="horario"]', formulario);
+  const entradaHorario = ligarSeletorHorario(campoHorario).entrada;
+  const enderecoEntrega = selecionar('[data-checkout-endereco]', formulario);
+  const botoesFechar = [...modal.querySelectorAll('[data-checkout-fechar]')];
   const sessao = obterSessao();
   const cadastro = sessao ? {
     nome: String(sessao.usuario.nome ?? '').trim(),
     telefone: normalizarTelefone(sessao.usuario.telefone),
   } : null;
+  let submetendo = false;
+  let pedidoRegistrado = false;
+  let numeroPedidoRegistrado = '';
 
   function exibirFeedback(mensagem) {
     feedback.textContent = mensagem;
@@ -100,18 +113,84 @@ function ligarFinalizacao() {
     feedback.classList.add('oculto');
   }
 
-  function validarNome() {
-    const erro = validarObrigatorio(entradaNome.value, 'Informe seu nome completo.');
-    if (erro) definirErroCampo(campoNome, erro);
-    else limparErroCampo(campoNome);
+  function definirEnvioEmAndamento(emAndamento) {
+    submetendo = emAndamento;
+    botaoConfirmar.disabled = emAndamento;
+    botaoConfirmar.textContent = emAndamento ? 'Enviando…' : 'Confirmar pedido';
+    botoesFechar.forEach((botao) => {
+      botao.disabled = emAndamento;
+    });
+  }
+
+  function atualizarEnderecoEntrega() {
+    const entregaSelecionada = entradaRecebimento.value === 'entrega';
+    enderecoEntrega.hidden = !entregaSelecionada;
+    if (!entregaSelecionada) {
+      ['rua', 'numeroEndereco', 'bairro'].forEach((nome) => {
+        limparErroCampo(selecionar(`[data-campo="${nome}"]`, formulario));
+      });
+    }
+  }
+
+  function validarCampo(nome) {
+    const grupo = selecionar(`[data-campo="${nome}"]`, formulario);
+    let erro = '';
+
+    switch (nome) {
+      case 'nome':
+        erro = validarObrigatorio(entradaNome.value, 'Informe seu nome completo.');
+        break;
+      case 'telefone':
+        erro = validarTelefoneBrasileiro(entradaTelefone.value);
+        break;
+      case 'recebimento':
+        erro = ['retirada', 'entrega'].includes(entradaRecebimento.value)
+          ? ''
+          : 'Selecione retirada na loja ou entrega.';
+        break;
+      case 'data':
+        entradaData.min = paraInputData();
+        erro = validarObrigatorio(entradaData.value, 'Informe a data desejada.');
+        if (!erro && entradaData.value < entradaData.min) {
+          erro = 'A data desejada não pode ser anterior a hoje.';
+        }
+        break;
+      case 'horario':
+        erro = validarObrigatorio(entradaHorario.value, 'Informe o horário desejado.');
+        if (!erro && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(entradaHorario.value)) {
+          erro = 'Informe um horário válido.';
+        }
+        break;
+      case 'rua':
+        erro = validarObrigatorio(selecionar('[name="rua"]', formulario).value, 'Informe a rua para entrega.');
+        break;
+      case 'numeroEndereco':
+        erro = validarObrigatorio(selecionar('[name="numeroEndereco"]', formulario).value, 'Informe o número do endereço.');
+        break;
+      case 'bairro':
+        erro = validarObrigatorio(selecionar('[name="bairro"]', formulario).value, 'Informe o bairro para entrega.');
+        break;
+      default:
+        return '';
+    }
+
+    if (erro) definirErroCampo(grupo, erro);
+    else limparErroCampo(grupo);
     return erro;
   }
 
+  function validarFormulario() {
+    const campos = ['nome', 'telefone', 'recebimento', 'data', 'horario'];
+    if (entradaRecebimento.value === 'entrega') campos.push('rua', 'numeroEndereco', 'bairro');
+    return campos.map(validarCampo).filter(Boolean);
+  }
+
+  function validarNome() {
+    return validarCampo('nome');
+  }
+
   function validarContato() {
-    const erro = validarTelefoneBrasileiro(entradaTelefone.value);
-    if (erro) definirErroCampo(campoTelefone, erro);
-    else limparErroCampo(campoTelefone);
-    return erro;
+    return validarCampo('telefone');
   }
 
   ouvir(botaoFinalizar, 'click', () => {
@@ -119,6 +198,12 @@ function ligarFinalizacao() {
     if (!resumo.itens.length) return;
 
     limparFeedback();
+    entradaData.min = paraInputData();
+    atualizarEnderecoEntrega();
+    if (pedidoRegistrado) {
+      botaoConfirmar.disabled = true;
+      exibirFeedback(`O pedido nº ${numeroPedidoRegistrado} já foi registrado. Não envie novamente.`);
+    }
     if (cadastro) {
       entradaNome.value = cadastro.nome;
       entradaTelefone.value = cadastro.telefone.length === 10 || cadastro.telefone.length === 11
@@ -130,7 +215,7 @@ function ligarFinalizacao() {
       if (contatoIncompleto) {
         exibirFeedback('Seu cadastro não possui um nome e WhatsApp válidos. Atualize os dados da conta antes de continuar; não alteramos nem inventamos informações.');
         botaoConfirmar.disabled = true;
-      } else {
+      } else if (!pedidoRegistrado) {
         botaoConfirmar.disabled = false;
       }
     } else {
@@ -138,24 +223,24 @@ function ligarFinalizacao() {
       entradaTelefone.readOnly = false;
       limparErroCampo(campoNome);
       limparErroCampo(campoTelefone);
-      botaoConfirmar.disabled = false;
+      if (!pedidoRegistrado) botaoConfirmar.disabled = false;
     }
 
     modal.showModal();
   });
 
-  modal.querySelectorAll('[data-checkout-fechar]').forEach((botao) => {
+  botoesFechar.forEach((botao) => {
     ouvir(botao, 'click', () => modal.close());
   });
   ouvir(modal, 'click', (evento) => {
-    if (evento.target === modal) modal.close();
+    if (!submetendo && evento.target === modal) modal.close();
   });
   ouvir(modal, 'cancel', (evento) => {
     evento.preventDefault();
-    modal.close();
+    if (!submetendo) modal.close();
   });
   ouvir(document, 'keydown', (evento) => {
-    if (evento.key === 'Escape' && modal.open) {
+    if (evento.key === 'Escape' && modal.open && !submetendo) {
       evento.preventDefault();
       modal.close();
     }
@@ -169,11 +254,39 @@ function ligarFinalizacao() {
     limparFeedback();
     if (campoTelefone.classList.contains('campo--erro')) validarContato();
   });
-
-  ouvir(formulario, 'submit', (evento) => {
-    evento.preventDefault();
+  ouvir(entradaRecebimento, 'change', () => {
+    atualizarEnderecoEntrega();
     limparFeedback();
-    const erros = [validarNome(), validarContato()];
+    if (campoRecebimento.classList.contains('campo--erro')) validarCampo('recebimento');
+  });
+  [
+    ['data', entradaData],
+    ['horario', entradaHorario],
+    ['rua', selecionar('[name="rua"]', formulario)],
+    ['numeroEndereco', selecionar('[name="numeroEndereco"]', formulario)],
+    ['bairro', selecionar('[name="bairro"]', formulario)],
+  ].forEach(([nome, entrada]) => {
+    ouvir(entrada, 'input', () => {
+      if (nome === 'horario') entrada.toggleAttribute('data-vazio', !entrada.value);
+      limparFeedback();
+      const grupo = selecionar(`[data-campo="${nome}"]`, formulario);
+      if (grupo.classList.contains('campo--erro')) validarCampo(nome);
+    });
+    ouvir(entrada, 'change', () => {
+      if (nome === 'horario') entrada.toggleAttribute('data-vazio', !entrada.value);
+      limparFeedback();
+      const grupo = selecionar(`[data-campo="${nome}"]`, formulario);
+      if (grupo.classList.contains('campo--erro')) validarCampo(nome);
+    });
+  });
+  entradaHorario.toggleAttribute('data-vazio', !entradaHorario.value);
+  atualizarEnderecoEntrega();
+
+  ouvir(formulario, 'submit', async (evento) => {
+    evento.preventDefault();
+    if (submetendo || pedidoRegistrado) return;
+    limparFeedback();
+    const erros = validarFormulario();
     if (erros.some(Boolean)) {
       selecionar('[aria-invalid="true"]', formulario).focus();
       return;
@@ -185,40 +298,69 @@ function ligarFinalizacao() {
       return;
     }
 
-    const pedido = {
-      origem: 'carrinho',
-      numero: `LOCAL-${Date.now()}`,
-      status: 'pendente',
-      nome: entradaNome.value.trim(),
-      telefone: normalizarTelefone(entradaTelefone.value),
-      criadoEm: new Date().toISOString(),
-      quantidadeItens: resumo.quantidadeItens,
-      subtotalCentavos: resumo.subtotalCentavos,
-      itens: resumo.itens.map((item) => ({
-        id: item.id,
-        nome: item.produto.nome,
-        categoria: item.categoria,
-        unidade: item.unidade,
-        quantidade: item.quantidade,
-        precoUnitarioCentavos: item.precoCentavos,
-        subtotalCentavos: item.subtotalCentavos,
-      })),
-    };
-
     try {
-      window.sessionStorage.setItem(CHAVE_ULTIMO_PEDIDO, JSON.stringify(pedido));
+      const chaveTeste = `${CHAVE_ULTIMO_PEDIDO}:teste`;
+      window.sessionStorage.setItem(chaveTeste, 'ok');
+      window.sessionStorage.removeItem(chaveTeste);
     } catch {
-      exibirFeedback('Não foi possível guardar a confirmação neste navegador. O carrinho foi mantido; tente novamente ou habilite o armazenamento da sessão.');
+      exibirFeedback('Não foi possível guardar a confirmação neste navegador. O carrinho foi mantido e o pedido não foi enviado.');
       return;
     }
 
-    esvaziarCarrinho();
-    if (obterResumoCarrinho().itens.length) {
-      exibirFeedback('Os dados do pedido foram preparados, mas o carrinho não pôde ser limpo. Tente novamente antes de continuar.');
-      return;
-    }
+    definirEnvioEmAndamento(true);
+    try {
+      const pedido = await criarPedidoCarrinho({
+        nome: entradaNome.value.trim(),
+        telefone: normalizarTelefone(entradaTelefone.value),
+        tipo: entradaRecebimento.value,
+        dataEntrega: `${entradaData.value}T${entradaHorario.value}`,
+        endereco: entradaRecebimento.value === 'entrega' ? {
+          rua: selecionar('[name="rua"]', formulario).value.trim(),
+          numero: selecionar('[name="numeroEndereco"]', formulario).value.trim(),
+          bairro: selecionar('[name="bairro"]', formulario).value.trim(),
+          complemento: selecionar('[name="complemento"]', formulario).value.trim(),
+        } : undefined,
+        itens: resumo.itens.map((item) => ({
+          id: item.id,
+          nome: item.produto.nome,
+          categoria: item.categoria,
+          unidade: item.unidade,
+          quantidade: item.quantidade,
+        })),
+      });
+      pedidoRegistrado = true;
+      numeroPedidoRegistrado = String(pedido.numero);
+      const confirmacao = { origem: 'carrinho', ...pedido };
 
-    window.location.assign('pedido-enviado.html');
+      try {
+        window.sessionStorage.setItem(CHAVE_ULTIMO_PEDIDO, JSON.stringify(confirmacao));
+      } catch {
+        definirEnvioEmAndamento(false);
+        botaoConfirmar.disabled = true;
+        exibirFeedback(`O pedido nº ${pedido.numero} foi registrado. Não foi possível guardar a confirmação; anote o número e não envie o pedido novamente.`);
+        return;
+      }
+
+      esvaziarCarrinho();
+      if (obterResumoCarrinho().itens.length) {
+        definirEnvioEmAndamento(false);
+        botaoConfirmar.disabled = true;
+        exibirFeedback(`O pedido nº ${pedido.numero} foi registrado, mas o carrinho não pôde ser limpo. Não envie novamente.`);
+        return;
+      }
+
+      window.location.assign('pedido-enviado.html');
+    } catch (erro) {
+      definirEnvioEmAndamento(false);
+      if (pedidoRegistrado) {
+        botaoConfirmar.disabled = true;
+        exibirFeedback(`O pedido nº ${numeroPedidoRegistrado} foi registrado, mas não foi possível concluir a confirmação local. Não envie novamente; consulte a loja com esse número.`);
+        return;
+      }
+      exibirFeedback(erro instanceof ErroApi
+        ? `${erro.message.replace(/[.!?]+$/, '')}. Seu carrinho foi mantido.`
+        : 'Não foi possível registrar o pedido. Seu carrinho foi mantido; tente novamente.');
+    }
   });
 }
 
