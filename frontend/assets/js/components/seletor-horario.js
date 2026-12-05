@@ -19,7 +19,10 @@ function preencherOpcoes(seletor, quantidade) {
 export function ligarSeletorHorario(campo) {
   if (!campo) throw new Error('Não foi possível inicializar o seletor de horário.');
 
-  const modal = campo.closest('.modal-recusar-pedido');
+  const modal = campo.closest('.modal-recusar-pedido, .modal-lancamento');
+  const classeOverflowAberto = modal?.classList.contains('modal-lancamento')
+    ? 'modal-lancamento--seletor-aberto'
+    : 'modal-recusar-pedido--seletor-aberto';
   const horario = selecionar('[data-horario-valor]', campo);
   const seletor = selecionar('[data-seletor-horario]', campo);
   const botao = selecionar('[data-horario-abrir]', campo);
@@ -51,7 +54,7 @@ export function ligarSeletorHorario(campo) {
 
   function abrir(focar = false) {
     seletor.classList.remove('oculto');
-    modal?.classList.add('modal-recusar-pedido--seletor-aberto');
+    modal?.classList.add(classeOverflowAberto);
     seletor.setAttribute('aria-hidden', 'false');
     botao.setAttribute('aria-expanded', 'true');
     if (focar) seletorHora.focus();
@@ -59,7 +62,7 @@ export function ligarSeletorHorario(campo) {
 
   function fechar() {
     seletor.classList.add('oculto');
-    modal?.classList.remove('modal-recusar-pedido--seletor-aberto');
+    modal?.classList.remove(classeOverflowAberto);
     seletor.setAttribute('aria-hidden', 'true');
     botao.setAttribute('aria-expanded', 'false');
   }

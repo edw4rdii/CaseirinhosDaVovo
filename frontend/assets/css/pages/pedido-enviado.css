@@ -66,6 +66,10 @@
   display: none;
 }
 
+.pedido-enviado__resumo-carrinho .resumo-linha[hidden] {
+  display: none;
+}
+
 .pedido-enviado__resumo-carrinho .pedido-enviado__linha-produtos {
   align-items: flex-start;
 }
