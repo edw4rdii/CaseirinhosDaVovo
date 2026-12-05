@@ -1,16 +1,21 @@
 import { montarParciais } from '../core/partials.js';
-import { selecionar, selecionarTodos } from '../core/dom.js';
+import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { lerArmazenado, removerArmazenado } from '../core/armazenamento.js';
 import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
 import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import { CHAVE_ULTIMO_PEDIDO, ROTULOS_STATUS } from '../services/pedido-service.js';
 import { mascararTelefone } from '../utils/mascaras.js';
+import { formatarMoeda } from '../utils/formatadores.js';
 
 export async function iniciarPedidoEnviado() {
   const pedido = lerArmazenado(CHAVE_ULTIMO_PEDIDO, { temporario: true });
   if (!pedido?.numero) {
     window.location.replace('encomenda.html');
+    return;
+  }
+  if (pedido.origem === 'carrinho' && (!Array.isArray(pedido.itens) || !pedido.itens.length)) {
+    window.location.replace('carrinho.html');
     return;
   }
 
@@ -31,13 +36,67 @@ function definir(nome, texto) {
 
 function preencher(pedido) {
   definir('numero', String(pedido.numero));
-  definir('telefone', mascararTelefone(pedido.telefone));
 
   const status = selecionar('[data-pedido="status"]');
-  status.textContent = ROTULOS_STATUS[pedido.status] ?? pedido.status;
+  status.textContent = ROTULOS_STATUS[pedido.status] ?? String(pedido.status ?? '');
   status.classList.add(`etiqueta-status--${pedido.status}`);
 
+  if (pedido.origem === 'carrinho') {
+    preencherPedidoCarrinho(pedido);
+    return;
+  }
+
+  definir('telefone', mascararTelefone(pedido.telefone));
   Object.entries(pedido.resumo).forEach(([nome, valor]) => definir(nome, String(valor)));
+}
+
+function preencherPedidoCarrinho(pedido) {
+  selecionar('#pedido-titulo').textContent = 'Pedido preparado!';
+  definir('numeroRotulo', 'Identificador local (demonstração):');
+  definir('telefone', mascararTelefone(pedido.telefone));
+  definir('carrinhoWhatsapp', mascararTelefone(pedido.telefone));
+  definir('carrinhoNome', String(pedido.nome));
+  definir('carrinhoQuantidadeItens', String(pedido.quantidadeItens));
+  definir('carrinhoCriadoEm', new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(pedido.criadoEm)));
+  definir('carrinhoTotal', formatarMoeda(pedido.subtotalCentavos / 100));
+  selecionar('[data-pedido-texto]').textContent = `Resumo de demonstração preparado para ${pedido.nome}, com contato pelo WhatsApp ${mascararTelefone(pedido.telefone)}. Esta etapa ainda não envia os dados à loja.`;
+  document.title = 'Pedido preparado | Caseirinhos da Vovó';
+
+  selecionar('[data-pedido-encomenda]').hidden = true;
+  selecionar('[data-pedido-carrinho]').hidden = false;
+  selecionar('[data-pedido-aviso]').classList.add('aviso--atencao');
+  selecionar('[data-pedido-aviso]').textContent = 'Demonstração local: este resumo ainda não foi enviado à loja nem registrado em um servidor. Nenhum pedido foi confirmado pela Caseirinhos da Vovó.';
+  selecionar('[data-pedido="nova"]').href = '../../index.html';
+  selecionar('[data-pedido="nova"]').textContent = 'Fazer outro pedido';
+
+  const lista = selecionar('[data-pedido-itens]');
+  lista.replaceChildren(...pedido.itens.map(criarLinhaPedido));
+}
+
+function criarLinhaPedido(item) {
+  const linha = criarElemento('li', { classes: ['pedido-enviado__produto'] });
+  const detalhes = criarElemento('div', { classes: ['pedido-enviado__produto-detalhes'] });
+  detalhes.append(
+    criarElemento('strong', {
+      classes: ['pedido-enviado__produto-nome'],
+      texto: `${item.quantidade} × ${item.nome}`,
+    }),
+    criarElemento('span', {
+      classes: ['pedido-enviado__produto-categoria'],
+      texto: `${item.categoria} · ${formatarMoeda(item.precoUnitarioCentavos / 100)}${item.unidade ? ` ${item.unidade}` : ''} cada`,
+    }),
+  );
+  linha.append(
+    detalhes,
+    criarElemento('strong', {
+      classes: ['pedido-enviado__produto-total'],
+      texto: formatarMoeda(item.subtotalCentavos / 100),
+    }),
+  );
+  return linha;
 }
 
 iniciarPedidoEnviado();

@@ -33,14 +33,14 @@
           <path d="M18 33l9.5 9.5L46 23" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <h1 class="titulo-pagina" id="pedido-titulo">Pedido enviado!</h1>
-        <p class="pedido-enviado__texto">Recebemos a sua encomenda. A Caseirinhos da Vovó vai analisar os detalhes e entrar em contato pelo WhatsApp <span data-pedido="telefone"></span> para confirmar.</p>
+        <p class="pedido-enviado__texto" data-pedido-texto>Recebemos a sua encomenda. A Caseirinhos da Vovó vai analisar os detalhes e entrar em contato pelo WhatsApp <span data-pedido="telefone"></span> para confirmar.</p>
 
         <div class="pedido-enviado__identificacao">
-          <p class="pedido-enviado__numero">Pedido nº <span data-pedido="numero"></span></p>
+          <p class="pedido-enviado__numero"><span data-pedido="numeroRotulo">Pedido nº</span> <span data-pedido="numero"></span></p>
           <span class="etiqueta-status" data-pedido="status"></span>
         </div>
 
-        <dl class="resumo-lista pedido-enviado__resumo">
+        <dl class="resumo-lista pedido-enviado__resumo" data-pedido-encomenda>
           <div class="resumo-linha"><dt class="resumo-linha__rotulo">Tamanho</dt><dd class="resumo-linha__valor" data-pedido="tamanho"></dd></div>
           <div class="resumo-linha"><dt class="resumo-linha__rotulo">Sabor</dt><dd class="resumo-linha__valor" data-pedido="sabor"></dd></div>
           <div class="resumo-linha"><dt class="resumo-linha__rotulo">Recheio</dt><dd class="resumo-linha__valor" data-pedido="recheio"></dd></div>
@@ -56,7 +56,19 @@
           <div class="resumo-linha"><dt class="resumo-linha__rotulo">Valor</dt><dd class="resumo-linha__valor" data-pedido="valor"></dd></div>
         </dl>
 
-        <div class="aviso">Seu pedido só é confirmado após a aprovação da Caseirinhos da Vovó. Você recebe a resposta em até 24 horas.</div>
+        <dl class="resumo-lista pedido-enviado__resumo pedido-enviado__resumo-carrinho" aria-label="Resumo do pedido do carrinho" data-pedido-carrinho hidden>
+          <div class="resumo-linha"><dt class="resumo-linha__rotulo">Nome</dt><dd class="resumo-linha__valor" data-pedido="carrinhoNome"></dd></div>
+          <div class="resumo-linha"><dt class="resumo-linha__rotulo">WhatsApp</dt><dd class="resumo-linha__valor" data-pedido="carrinhoWhatsapp"></dd></div>
+          <div class="resumo-linha pedido-enviado__linha-produtos">
+            <dt class="resumo-linha__rotulo">Produtos</dt>
+            <dd class="resumo-linha__valor"><ul class="pedido-enviado__produtos" data-pedido-itens></ul></dd>
+          </div>
+          <div class="resumo-linha"><dt class="resumo-linha__rotulo">Quantidade</dt><dd class="resumo-linha__valor" data-pedido="carrinhoQuantidadeItens"></dd></div>
+          <div class="resumo-linha"><dt class="resumo-linha__rotulo">Data e horário</dt><dd class="resumo-linha__valor" data-pedido="carrinhoCriadoEm"></dd></div>
+          <div class="resumo-linha"><dt class="resumo-linha__rotulo">Total dos produtos</dt><dd class="resumo-linha__valor" data-pedido="carrinhoTotal"></dd></div>
+        </dl>
+
+        <div class="aviso" data-pedido-aviso>Seu pedido só é confirmado após a aprovação da Caseirinhos da Vovó. Você recebe a resposta em até 24 horas.</div>
 
         <a class="botao botao--primario botao--bloco botao--grande" href="../../index.html" data-pedido="voltar">Voltar para a loja</a>
         <a class="link" href="encomenda.html" data-pedido="nova">Fazer outra encomenda</a>

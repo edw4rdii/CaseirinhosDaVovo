@@ -288,6 +288,7 @@ async function enviar(formulario, valores) {
   try {
     const pedido = await criarEncomenda(valores);
     gravarArmazenado(CHAVE_ULTIMO_PEDIDO, {
+      origem: 'encomenda',
       numero: pedido.numero,
       status: pedido.status,
       telefone: valores.whatsapp,
