@@ -43,16 +43,13 @@
           <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Alergias</dt><dd data-detalhe-campo="alergias">Sem amendoim</dd></div>
           <div class="painel-lateral__detalhe"><dt>Entrega</dt><dd data-detalhe-campo="entrega">14/11/2026 às 14:00</dd></div>
           <div class="painel-lateral__detalhe"><dt>Recebimento</dt><dd data-detalhe-campo="recebimento">Retirada na loja</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-entrega hidden><dt>Endereço</dt><dd data-detalhe-campo="endereco">Não informado</dd></div>
         </dl>
       </section>
 
       <section class="painel-lateral__secao" aria-labelledby="painel-lateral-produtos" data-detalhe-produtos hidden>
         <h3 class="painel-lateral__titulo-secao" id="painel-lateral-produtos">Produtos do pedido</h3>
         <ul class="painel-lateral__itens" data-detalhe-itens></ul>
-        <div class="painel-lateral__total">
-          <span>Total do pedido</span>
-          <strong data-detalhe-total>R$ 0,00</strong>
-        </div>
       </section>
 
       <section class="painel-lateral__secao" aria-labelledby="painel-lateral-descricao" data-secao-descricao-cliente>
@@ -71,13 +68,11 @@
         <a class="painel-lateral__remover-arquivo" href="#" data-remover-arquivo data-acao-visual>Remover</a>
       </div>
 
-      <p class="aviso aviso--atencao painel-lateral__aviso" data-aviso-capacidade>Atenção: já existem 2 pedidos para 14/11. Confira a capacidade da produção antes de aprovar.</p>
-
       <section class="painel-lateral__secao" aria-labelledby="painel-lateral-orcamento">
-        <h3 class="painel-lateral__titulo-secao" id="painel-lateral-orcamento">Orçamento</h3>
-        <div class="painel-lateral__valor-base">
+        <h3 class="painel-lateral__titulo-secao" id="painel-lateral-orcamento" data-titulo-orcamento>Orçamento</h3>
+        <div class="painel-lateral__valor-base" data-valor-base-container>
           <div>
-            <h4 class="painel-lateral__rotulo">Valor base</h4>
+            <h4 class="painel-lateral__rotulo" data-valor-base-rotulo>Valor base</h4>
             <p class="painel-lateral__nota-orcamento" data-descricao-base>Bolo 2 kg - R$ 45,00 por kg</p>
           </div>
           <strong data-valor-base>R$ 90,00</strong>
@@ -114,7 +109,7 @@
         <button class="painel-lateral__adicionar" type="button" data-adicional-adicionar>+ Adicionar adicional</button>
 
         <div class="painel-lateral__total">
-          <span>Total do orçamento</span>
+          <span data-rotulo-total>Total do orçamento</span>
           <strong data-total-orcamento>R$ 130,00</strong>
         </div>
         <p class="painel-lateral__nota-orcamento">O pedido só entra em produção depois que o cliente confirmar o orçamento.</p>

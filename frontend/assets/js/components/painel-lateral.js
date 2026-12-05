@@ -25,6 +25,25 @@ function recebidoEm(pedido) {
   return new Date(pedido.criadoEm).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 }
 
+function formatarEndereco(endereco) {
+  if (!endereco) return 'Não informado';
+
+  const normalizarTrecho = (valor) => (
+    typeof valor === 'string' || typeof valor === 'number' ? String(valor).trim() : ''
+  );
+  const ruaNumero = [normalizarTrecho(endereco.rua), normalizarTrecho(endereco.numero)]
+    .filter(Boolean)
+    .join(', ');
+  const enderecoPrincipal = [ruaNumero, normalizarTrecho(endereco.bairro)]
+    .filter(Boolean)
+    .join(' - ');
+  const complemento = normalizarTrecho(endereco.complemento);
+  const partes = [enderecoPrincipal, complemento ? `Complemento: ${complemento}` : '']
+    .filter(Boolean);
+
+  return partes.join(' · ') || 'Não informado';
+}
+
 function nomeArquivoDaUrl(url) {
   try {
     return decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'arquivo';
@@ -75,11 +94,34 @@ function obterValorOrcamento(pedido) {
   };
 }
 
+function obterValorProdutos(itens) {
+  if (!itens.length) {
+    return { valorBase: null, descricaoBase: 'Nenhum produto encontrado no pedido.' };
+  }
+
+  const totalCentavos = itens.reduce(
+    (total, item) => total + item.precoUnitario * item.quantidade,
+    0,
+  );
+  if (!Number.isSafeInteger(totalCentavos) || totalCentavos <= 0) {
+    return { valorBase: null, descricaoBase: 'Não foi possível calcular o subtotal dos produtos.' };
+  }
+  return {
+    valorBase: totalCentavos / 100,
+    descricaoBase: 'Subtotal dos produtos do pedido.',
+  };
+}
+
 // Pedidos de encomenda carregam os campos (tamanho, sabor...) direto da API;
 // pedidos do catálogo não têm esses campos, então eles aparecem como "Não se aplica".
 function obterDetalhes(pedido) {
   const encomenda = pedido.encomenda;
-  const { valorBase, descricaoBase } = obterValorOrcamento(pedido);
+  const itens = pedido.itens ?? [];
+  const recebimento = pedido.tipoRecebimento ?? 'Não informado';
+  const usarSubtotalProdutos = !encomenda && !pedido.orcamento;
+  const { valorBase, descricaoBase } = usarSubtotalProdutos
+    ? obterValorProdutos(itens)
+    : obterValorOrcamento(pedido);
 
   if (encomenda) {
     return {
@@ -92,13 +134,13 @@ function obterDetalhes(pedido) {
         mensagem: encomenda.mensagem || 'Não informada',
         alergias: encomenda.restricoes || 'Nenhuma informada',
         entrega: `${pedido.entrega} às ${pedido.horario}`,
-        recebimento: 'Não informado',
+        recebimento,
+        endereco: formatarEndereco(pedido.endereco),
       },
       descricaoCliente: encomenda.descricao || 'Sem descrição adicional.',
       arquivo: encomenda.fotoUrl
         ? { nome: nomeArquivoDaUrl(encomenda.fotoUrl), tamanho: 'Imagem enviada pelo cliente' }
         : null,
-      avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
       valorBase,
       descricaoBase,
       adicionais: [],
@@ -107,7 +149,6 @@ function obterDetalhes(pedido) {
     };
   }
 
-  const itens = pedido.itens ?? [];
   return {
     recebidoEm: recebidoEm(pedido),
     campos: {
@@ -118,11 +159,11 @@ function obterDetalhes(pedido) {
       mensagem: 'Não se aplica',
       alergias: 'Não informado',
       entrega: `${pedido.entrega} às ${pedido.horario}`,
-      recebimento: 'Não informado',
+      recebimento,
+      endereco: formatarEndereco(pedido.endereco),
     },
     descricaoCliente: pedido.observacoes.trim(),
     arquivo: null,
-    avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
     valorBase,
     descricaoBase,
     adicionais: [],
@@ -180,8 +221,12 @@ export function ligarPainelLateral({
   const listaAdicionais = selecionar('[data-adicionais-lista]', painel);
   const notas = selecionar('[data-notas-internas]', painel);
   const contadorNotas = selecionar('[data-contador-notas]', painel);
+  const valorBaseContainer = selecionar('[data-valor-base-container]', painel);
   const valorBaseElemento = selecionar('[data-valor-base]', painel);
+  const valorBaseRotulo = selecionar('[data-valor-base-rotulo]', painel);
   const totalElemento = selecionar('[data-total-orcamento]', painel);
+  const tituloOrcamento = selecionar('[data-titulo-orcamento]', painel);
+  const rotuloTotal = selecionar('[data-rotulo-total]', painel);
   const status = selecionar('[data-detalhe-status]', painel);
   let overflowAnterior;
   let pedidoAtivo;
@@ -249,19 +294,23 @@ export function ligarPainelLateral({
     selecionarTodos('[data-detalhe-encomenda]', painel).forEach((campo) => {
       campo.hidden = !ehEncomenda;
     });
+    selecionarTodos('[data-detalhe-entrega]', painel).forEach((campo) => {
+      campo.hidden = !pedido.ehEntrega;
+    });
     const secaoProdutos = selecionar('[data-detalhe-produtos]', painel);
     const listaItens = selecionar('[data-detalhe-itens]', painel);
     secaoProdutos.hidden = ehEncomenda;
     listaItens.replaceChildren(...detalhesAtivos.itensCatalogo.map(criarLinhaProduto));
-    const total = Number.isSafeInteger(pedido.total) ? formatarMoeda(pedido.total / 100) : 'Não informado';
-    selecionar('[data-detalhe-total]', painel).textContent = total;
+    valorBaseContainer.hidden = !ehEncomenda;
+    tituloOrcamento.textContent = ehEncomenda ? 'Orçamento' : 'Resumo do pedido';
+    valorBaseRotulo.textContent = ehEncomenda ? 'Valor base' : 'Subtotal dos produtos';
+    rotuloTotal.textContent = ehEncomenda ? 'Total do orçamento' : 'Total do pedido';
     const secaoDescricao = selecionar('[data-secao-descricao-cliente]', painel);
     secaoDescricao.hidden = !ehEncomenda && !detalhesAtivos.descricaoCliente;
     selecionar('[data-descricao-titulo]', painel).textContent = ehEncomenda
       ? 'Descrição do cliente'
       : 'Observações do pedido';
     selecionar('[data-descricao-cliente]', painel).textContent = detalhesAtivos.descricaoCliente;
-    selecionar('[data-aviso-capacidade]', painel).textContent = detalhesAtivos.avisoCapacidade;
     selecionar('[data-descricao-base]', painel).textContent = detalhesAtivos.descricaoBase;
 
     const arquivo = selecionar('[data-arquivo-referencia]', painel);

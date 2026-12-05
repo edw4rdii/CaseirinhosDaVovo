@@ -58,8 +58,8 @@
       <section class="painel-pedidos__indicadores" aria-label="Resumo dos pedidos" data-pedidos-indicadores>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Pendentes de aprovação</h2>
-          <p class="cartao-resumo__valor" data-pedidos-contagem-status="pendente">3</p>
-          <p class="cartao-resumo__detalhe"><span data-pedidos-pendentes-urgentes>1</span> com entrega em até 3 dias</p>
+          <p class="cartao-resumo__valor" data-pedidos-contagem-status="pendente">0</p>
+          <p class="cartao-resumo__detalhe"><span data-pedidos-pendentes-urgentes>0</span> com entrega em até 3 dias</p>
         </article>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Aguardando cliente</h2>
@@ -68,12 +68,12 @@
         </article>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Em produção</h2>
-          <p class="cartao-resumo__valor" data-pedidos-contagem-status="producao">4</p>
-          <p class="cartao-resumo__detalhe">2 para amanhã</p>
+          <p class="cartao-resumo__valor" data-pedidos-contagem-status="producao">0</p>
+          <p class="cartao-resumo__detalhe"><span data-pedidos-producao-amanha>0</span> para amanhã</p>
         </article>
         <article class="cartao-resumo">
           <h2 class="cartao-resumo__titulo">Entregas em 7 dias</h2>
-          <p class="cartao-resumo__valor">6</p>
+          <p class="cartao-resumo__valor" data-pedidos-entregas-sete-dias>0</p>
           <p class="cartao-resumo__detalhe">Confira o calendário</p>
         </article>
       </section>
@@ -81,9 +81,9 @@
       <section class="painel-pedidos__lista" id="pedidos" aria-label="Lista de pedidos">
         <div class="painel-pedidos__barra">
           <div class="abas" role="group" aria-label="Selecionar situação" data-abas>
-            <button class="aba" type="button" aria-pressed="true" data-aba="pendente">Pendentes <span class="aba__contador" data-pedidos-contagem-status="pendente">3</span></button>
+            <button class="aba" type="button" aria-pressed="true" data-aba="pendente">Pendentes <span class="aba__contador" data-pedidos-contagem-status="pendente">0</span></button>
             <button class="aba" type="button" aria-pressed="false" data-aba="aguardando-cliente">Aguardando cliente <span class="aba__contador" data-pedidos-contagem-status="aguardando-cliente">0</span></button>
-            <button class="aba" type="button" aria-pressed="false" data-aba="producao">Em produção <span class="aba__contador" data-pedidos-contagem-status="producao">4</span></button>
+            <button class="aba" type="button" aria-pressed="false" data-aba="producao">Em produção <span class="aba__contador" data-pedidos-contagem-status="producao">0</span></button>
             <button class="aba" type="button" aria-pressed="false" data-aba="concluido">Concluídos <span class="aba__contador" data-pedidos-contagem-status="concluido">0</span></button>
             <button class="aba" type="button" aria-pressed="false" data-aba="recusado">Recusados <span class="aba__contador" data-pedidos-contagem-status="recusado">0</span></button>
           </div>

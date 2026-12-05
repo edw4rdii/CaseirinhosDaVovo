@@ -8,6 +8,10 @@ import { ligarModalRecusarPedido } from '../components/modal-recusar-pedido.js';
 import { ligarPainelControleProducao } from './painel-controle-producao.js';
 import { mascararTelefone } from '../utils/mascaras.js';
 import {
+  atualizarIndicadorPedidosPendentes,
+  indicarFalhaPedidosPendentes,
+} from '../components/indicador-pedidos-pendentes.js';
+import {
   confirmarCliente,
   enviarOrcamento,
   obterPedidos,
@@ -57,6 +61,7 @@ export async function iniciarPainelPedidos() {
   try {
     pedidos = await obterPedidos();
   } catch (erro) {
+    indicarFalhaPedidosPendentes();
     const feedback = selecionar('[data-pedidos-feedback]');
     if (feedback) {
       selecionar('[data-pedidos-feedback-texto]', feedback).textContent = erro.message;
@@ -67,6 +72,7 @@ export async function iniciarPainelPedidos() {
     console.error(erro);
     return;
   }
+  atualizarIndicadorPedidosPendentes(pedidos);
 
   const feedback = selecionar('[data-pedidos-feedback]');
   const textoFeedback = feedback ? selecionar('[data-pedidos-feedback-texto]', feedback) : null;
@@ -81,6 +87,7 @@ export async function iniciarPainelPedidos() {
     try {
       const atuais = await obterPedidos();
       pedidos.splice(0, pedidos.length, ...atuais);
+      atualizarIndicadorPedidosPendentes(pedidos);
       atualizarContadores(pedidos);
       atualizarVisualizacao(statusAtual, pedidos);
       atualizarLista();
@@ -209,6 +216,21 @@ function atualizarContadores(pedidos) {
     const quantidade = pedidos.filter((pedido) => pedido.status === contador.dataset.pedidosContagemStatus).length;
     contador.textContent = String(quantidade);
   });
+  const pedidosProduzindoAmanha = pedidos.filter((pedido) => (
+    pedido.status === 'producao' && pedido.diasAteEntrega === 1
+  )).length;
+  const producaoAmanha = selecionar('[data-pedidos-producao-amanha]');
+  if (producaoAmanha) producaoAmanha.textContent = String(pedidosProduzindoAmanha);
+
+  const pedidosAtivos = pedidos.filter((pedido) => (
+    ['pendente', 'aguardando-cliente', 'producao'].includes(pedido.status)
+  ));
+  const entregasEmSeteDias = pedidosAtivos.filter((pedido) => (
+    pedido.diasAteEntrega >= 0 && pedido.diasAteEntrega <= 7
+  )).length;
+  const contadorEntregas = selecionar('[data-pedidos-entregas-sete-dias]');
+  if (contadorEntregas) contadorEntregas.textContent = String(entregasEmSeteDias);
+
   const urgentes = selecionar('[data-pedidos-pendentes-urgentes]');
   if (urgentes) {
     urgentes.textContent = String(obterPedidosUrgentes(pedidos).length);

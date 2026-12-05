@@ -15,12 +15,14 @@ import {
 import { aplicarMascara } from '../utils/mascaras.js';
 import { converterDataParaISO, formatarDataInput, paraInputData } from '../utils/datas.js';
 import { formatarMoeda } from '../utils/formatadores.js';
+import { carregarIndicadorPedidosPendentes } from '../components/indicador-pedidos-pendentes.js';
 
 const ITENS_POR_PAGINA = 7;
 const FORMATADOR_DATA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 
 export async function iniciarPainelFluxoCaixa() {
   await montarParciais();
+  carregarIndicadorPedidosPendentes();
 
   const elementos = obterElementos();
   if (Object.values(elementos).some((elemento) => !elemento)) return;

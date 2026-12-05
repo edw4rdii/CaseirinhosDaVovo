@@ -8,6 +8,11 @@ const STATUS_PARA_PAINEL = {
   recusado: 'recusado',
 };
 
+const ROTULOS_RECEBIMENTO = {
+  retirada: 'Retirada na loja',
+  entrega: 'Entrega',
+};
+
 // Busca todos os pedidos (todas as abas da tela vêm de uma única chamada) e já
 // devolve no formato que painel-pedidos.js, painel-controle-producao.js e
 // painel-lateral.js consomem.
@@ -28,6 +33,9 @@ function paraPedidoPainel(pedido) {
     cliente: pedido.cliente?.nome ?? '',
     telefone: pedido.cliente?.telefone ?? '',
     tipo: pedido.encomenda ? 'Bolo por encomenda' : 'Catálogo',
+    tipoRecebimento: ROTULOS_RECEBIMENTO[pedido.tipo] ?? 'Não informado',
+    ehEntrega: pedido.tipo === 'entrega',
+    endereco: pedido.endereco ?? null,
     resumo: resumirPedido(pedido),
     quantidade: pedido.encomenda ? pedido.encomenda.tamanho : `${somarItens(pedido.itens)} unidades`,
     entrega: dataEntrega.toLocaleDateString('pt-BR'),
