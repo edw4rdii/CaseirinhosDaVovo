@@ -4,6 +4,7 @@ import { ouvir } from '../core/eventos.js';
 import { obterSessao } from '../core/acesso.js';
 import { gravarArmazenado } from '../core/armazenamento.js';
 import { identificarUsuarioNoCabecalho } from '../components/cabecalho.js';
+import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import { ligarUpload } from '../components/upload.js';
 import { ligarSeletorHorario } from '../components/seletor-horario.js';
 import { definirErroCampo, limparErroCampo } from '../components/campo.js';
@@ -37,6 +38,7 @@ const REGRAS = [
 
 export async function iniciarEncomenda() {
   await montarParciais();
+  ligarMenuCategorias();
   identificarUsuarioNoCabecalho();
   ligarFormulario(selecionar('[data-encomenda="formulario"]'));
 }

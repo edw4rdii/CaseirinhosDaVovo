@@ -19,11 +19,14 @@
   box-shadow: var(--sombra-menu);
 }
 
-.flutuantes__ajuda {
+.flutuantes__whatsapp {
   background-color: #F7E38B;
   color: var(--cor-marrom);
-  font-size: 20px;
-  font-weight: var(--fonte-peso-bold);
+}
+
+.flutuantes__whatsapp img {
+  width: 30px;
+  height: 30px;
 }
 
 .flutuantes__topo {

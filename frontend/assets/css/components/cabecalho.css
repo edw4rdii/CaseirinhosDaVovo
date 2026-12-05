@@ -116,6 +116,168 @@
   font-weight: var(--fonte-peso-bold);
 }
 
+.atalho-atendimento {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.atalho-atendimento--aberto {
+  z-index: 40;
+}
+
+.atalho-atendimento::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 12px;
+  content: '';
+}
+
+.atalho-atendimento__gatilho {
+  text-align: left;
+}
+
+.atalho-atendimento__gatilho::after {
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: '';
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s ease;
+}
+
+.atalho-atendimento__gatilho[aria-expanded='true']::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+.menu-atendimento {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 12px);
+  left: 50%;
+  width: min(310px, calc(100vw - 24px));
+  padding: var(--espaco-3);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie);
+  box-shadow: var(--sombra-menu);
+  color: var(--cor-texto);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+}
+
+.menu-atendimento::before {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-right: 7px solid transparent;
+  border-bottom: 7px solid var(--cor-superficie);
+  border-left: 7px solid transparent;
+  content: '';
+  transform: translateX(-50%);
+}
+
+.atalho-atendimento--aberto .menu-atendimento {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+
+.menu-atendimento__grupo + .menu-atendimento__grupo {
+  margin-top: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-borda-suave);
+}
+
+.menu-atendimento__titulo {
+  margin-bottom: 4px;
+  color: var(--cor-texto);
+  font-size: var(--fonte-tamanho-texto);
+  font-weight: var(--fonte-peso-medio);
+  line-height: 1.25;
+}
+
+.menu-atendimento__linha {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-texto);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.menu-atendimento__linha strong {
+  overflow-wrap: anywhere;
+}
+
+.menu-atendimento__icone {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-caramelo);
+}
+
+.menu-atendimento__icone--whatsapp {
+  color: #25A366;
+}
+
+.menu-atendimento__grupo--horarios .menu-atendimento__linha {
+  align-items: start;
+}
+
+.menu-atendimento__grupo--horarios .menu-atendimento__icone {
+  margin-top: 1px;
+}
+
+.menu-atendimento__horarios {
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.menu-atendimento__enviar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: 40px;
+  margin-top: var(--espaco-3);
+  padding: var(--espaco-2);
+  border: 1px solid var(--cor-borda-suave);
+  border-radius: var(--raio-pequeno);
+  background-color: #F8F5F1;
+  color: var(--cor-texto);
+  font-size: 12px;
+  font-weight: var(--fonte-peso-medio);
+}
+
+.menu-atendimento__enviar:hover {
+  background-color: var(--cor-creme);
+}
+
+.menu-atendimento__enviar svg {
+  width: 18px;
+  height: 18px;
+  color: var(--cor-acao);
+}
+
+.atalho-atendimento__gatilho:focus-visible,
+.menu-atendimento a:focus-visible {
+  outline: 2px solid var(--cor-caramelo);
+  outline-offset: 3px;
+}
+
 .atalho__carrinho {
   position: relative;
 }
@@ -208,6 +370,21 @@
 }
 
 @media (max-width: 600px) {
+  .menu-atendimento {
+    left: 50%;
+    right: auto;
+    width: min(310px, calc(100vw - 32px));
+    transform: translate(-50%, -4px);
+  }
+
+  .atalho-atendimento--aberto .menu-atendimento {
+    transform: translate(-50%, 0);
+  }
+
+  .menu-atendimento::before {
+    left: 50%;
+  }
+
   .cabecalho--painel .cabecalho__conteudo {
     align-items: center;
     gap: var(--espaco-3);

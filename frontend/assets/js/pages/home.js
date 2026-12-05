@@ -6,10 +6,12 @@ import { criarCardProduto } from '../components/card-produto.js';
 import { ligarSeletorQuantidade } from '../components/seletor-quantidade.js';
 import { ligarCarrossel } from '../components/carrossel.js';
 import { ligarContadorCarrinho } from '../components/cabecalho.js';
+import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import { adicionarAoCarrinho } from '../services/carrinho-service.js';
 
 export async function iniciarHome() {
   await montarParciais();
+  ligarMenuCategorias();
   ligarContadorCarrinho();
   const vitrines = await listarVitrines();
   preencherVitrinePrincipal([BANNER_PRINCIPAL, ...CAMPANHAS]);

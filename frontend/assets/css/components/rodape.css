@@ -1,4 +1,6 @@
 .rodape {
+  flex-shrink: 0;
+  margin-top: auto;
   background-color: #6C4226;
   color: var(--cor-branco);
 }
