@@ -35,19 +35,28 @@
       <section class="painel-lateral__secao" aria-labelledby="painel-lateral-detalhes">
         <h3 class="painel-lateral__titulo-secao" id="painel-lateral-detalhes">Detalhes do pedido</h3>
         <dl class="painel-lateral__detalhes">
-          <div class="painel-lateral__detalhe"><dt>Tamanho</dt><dd data-detalhe-campo="tamanho">2 kg</dd></div>
-          <div class="painel-lateral__detalhe"><dt>Sabor</dt><dd data-detalhe-campo="sabor">Chocolate</dd></div>
-          <div class="painel-lateral__detalhe"><dt>Recheio</dt><dd data-detalhe-campo="recheio">Brigadeiro com morango</dd></div>
-          <div class="painel-lateral__detalhe"><dt>Tema</dt><dd data-detalhe-campo="tema">Unicórnio</dd></div>
-          <div class="painel-lateral__detalhe"><dt>Mensagem</dt><dd data-detalhe-campo="mensagem">Parabéns, Ana!</dd></div>
-          <div class="painel-lateral__detalhe"><dt>Alergias</dt><dd data-detalhe-campo="alergias">Sem amendoim</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Tamanho</dt><dd data-detalhe-campo="tamanho">2 kg</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Sabor</dt><dd data-detalhe-campo="sabor">Chocolate</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Recheio</dt><dd data-detalhe-campo="recheio">Brigadeiro com morango</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Tema</dt><dd data-detalhe-campo="tema">Unicórnio</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Mensagem</dt><dd data-detalhe-campo="mensagem">Parabéns, Ana!</dd></div>
+          <div class="painel-lateral__detalhe" data-detalhe-encomenda><dt>Alergias</dt><dd data-detalhe-campo="alergias">Sem amendoim</dd></div>
           <div class="painel-lateral__detalhe"><dt>Entrega</dt><dd data-detalhe-campo="entrega">14/11/2026 às 14:00</dd></div>
           <div class="painel-lateral__detalhe"><dt>Recebimento</dt><dd data-detalhe-campo="recebimento">Retirada na loja</dd></div>
         </dl>
       </section>
 
-      <section class="painel-lateral__secao" aria-labelledby="painel-lateral-descricao">
-        <h3 class="painel-lateral__rotulo" id="painel-lateral-descricao">Descrição do cliente</h3>
+      <section class="painel-lateral__secao" aria-labelledby="painel-lateral-produtos" data-detalhe-produtos hidden>
+        <h3 class="painel-lateral__titulo-secao" id="painel-lateral-produtos">Produtos do pedido</h3>
+        <ul class="painel-lateral__itens" data-detalhe-itens></ul>
+        <div class="painel-lateral__total">
+          <span>Total do pedido</span>
+          <strong data-detalhe-total>R$ 0,00</strong>
+        </div>
+      </section>
+
+      <section class="painel-lateral__secao" aria-labelledby="painel-lateral-descricao" data-secao-descricao-cliente>
+        <h3 class="painel-lateral__rotulo" id="painel-lateral-descricao" data-descricao-titulo>Descrição do cliente</h3>
         <p class="painel-lateral__descricao" data-descricao-cliente>Bolo de 2 anos da Ana, com cores rosa e lilás, flores de pasta americana e um unicórnio no topo. Serão cerca de 20 convidados.</p>
       </section>
 

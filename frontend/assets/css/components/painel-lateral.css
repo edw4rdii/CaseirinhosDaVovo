@@ -216,6 +216,48 @@
   line-height: 18px;
 }
 
+.painel-lateral__itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.painel-lateral__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-2);
+  border-bottom: var(--borda-fina) solid var(--cor-borda-suave);
+  font-size: 12px;
+}
+
+.painel-lateral__item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.painel-lateral__item-nome {
+  overflow-wrap: anywhere;
+  font-weight: var(--fonte-peso-semibold);
+}
+
+.painel-lateral__item-preco {
+  color: var(--cor-texto-secundario);
+  font-size: 11px;
+}
+
+.painel-lateral__item-subtotal {
+  flex-shrink: 0;
+  font-weight: var(--fonte-peso-semibold);
+  white-space: nowrap;
+}
+
 .painel-lateral__arquivo {
   display: flex;
   align-items: center;

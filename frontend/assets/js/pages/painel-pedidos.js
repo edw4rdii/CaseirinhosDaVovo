@@ -6,6 +6,7 @@ import { ligarPainelLateral } from '../components/painel-lateral.js';
 import { ligarModalEnviarOrcamento } from '../components/modal.js';
 import { ligarModalRecusarPedido } from '../components/modal-recusar-pedido.js';
 import { ligarPainelControleProducao } from './painel-controle-producao.js';
+import { mascararTelefone } from '../utils/mascaras.js';
 import {
   confirmarCliente,
   enviarOrcamento,
@@ -81,6 +82,7 @@ export async function iniciarPainelPedidos() {
       const atuais = await obterPedidos();
       pedidos.splice(0, pedidos.length, ...atuais);
       atualizarContadores(pedidos);
+      atualizarVisualizacao(statusAtual, pedidos);
       atualizarLista();
     } catch (erro) {
       mostrarFeedback(erro.message, true);
@@ -111,7 +113,7 @@ export async function iniciarPainelPedidos() {
   ligarAbas(selecionar('[data-abas]'), {
     aoSelecionar: (aba) => {
       statusAtual = aba.dataset.aba;
-      atualizarVisualizacao(statusAtual);
+      atualizarVisualizacao(statusAtual, pedidos);
       atualizarLista();
     },
   });
@@ -149,11 +151,11 @@ export async function iniciarPainelPedidos() {
   });
 
   atualizarContadores(pedidos);
-  atualizarVisualizacao(statusAtual);
+  atualizarVisualizacao(statusAtual, pedidos);
   atualizarLista();
 }
 
-function atualizarVisualizacao(status) {
+function atualizarVisualizacao(status, pedidos) {
   const estaEmProducao = status === 'producao';
   const pagina = selecionar('.painel-pedidos__lista');
   const titulo = selecionar('[data-pedidos-titulo]');
@@ -165,6 +167,7 @@ function atualizarVisualizacao(status) {
 
   if (!pagina || !titulo || !subtitulo || !aviso || !indicadores || !conteudoPedidos || !quadroProducao) return;
 
+  const pedidosUrgentes = obterPedidosUrgentes(pedidos);
   pagina.classList.toggle('painel-pedidos__lista--producao', estaEmProducao);
   titulo.textContent = estaEmProducao
     ? 'Pedidos - Em produção'
@@ -172,7 +175,13 @@ function atualizarVisualizacao(status) {
   subtitulo.textContent = estaEmProducao
     ? 'Acompanhe o progresso do pedido, marque etapas e finalize a produção do pedido.'
     : textoAjudaStatus(status);
-  aviso.hidden = status !== 'pendente';
+  aviso.hidden = status !== 'pendente' || pedidosUrgentes.length === 0;
+  const textoAviso = selecionar('[data-pedidos-aviso-urgente-texto]', aviso);
+  if (textoAviso && pedidosUrgentes.length > 0) {
+    const primeiroUrgente = pedidosUrgentes[0];
+    const quantidade = pedidosUrgentes.length;
+    textoAviso.textContent = `Há ${quantidade} pedido${quantidade === 1 ? '' : 's'} com entrega em até 3 dias. Responda primeiro o pedido #${primeiroUrgente.numero}.`;
+  }
   indicadores.hidden = estaEmProducao;
   conteudoPedidos.hidden = estaEmProducao;
   quadroProducao.hidden = !estaEmProducao;
@@ -202,8 +211,14 @@ function atualizarContadores(pedidos) {
   });
   const urgentes = selecionar('[data-pedidos-pendentes-urgentes]');
   if (urgentes) {
-    urgentes.textContent = String(pedidos.filter((pedido) => pedido.status === 'pendente' && pedido.urgente).length);
+    urgentes.textContent = String(obterPedidosUrgentes(pedidos).length);
   }
+}
+
+function obterPedidosUrgentes(pedidos) {
+  return pedidos
+    .filter((pedido) => pedido.status === 'pendente' && pedido.urgente)
+    .sort((a, b) => a.diasAteEntrega - b.diasAteEntrega);
 }
 
 function normalizar(texto) {
@@ -260,7 +275,7 @@ function criarLinhaPedido(pedido) {
     criarCelula(criarElemento('span', { classes: ['painel-pedidos__numero'], texto: `#${pedido.numero}` })),
     criarCelula(criarBloco('painel-pedidos__cliente', [
       criarElemento('strong', { classes: ['painel-pedidos__nome'], texto: pedido.cliente }),
-      criarElemento('span', { classes: ['painel-pedidos__telefone'], texto: pedido.telefone }),
+      criarElemento('span', { classes: ['painel-pedidos__telefone'], texto: mascararTelefone(pedido.telefone) }),
     ])),
     criarCelula(criarBloco('painel-pedidos__resumo', [
       criarElemento('span', { classes: ['etiqueta-tipo'], texto: pedido.tipo }),

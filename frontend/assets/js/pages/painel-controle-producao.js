@@ -3,11 +3,11 @@ import { delegar } from '../core/eventos.js';
 import { atualizarEtapa, obterPedidos } from '../services/pedidos-painel-api-service.js';
 
 const ETAPAS = [
-  { id: 'fila', titulo: 'Fila', cor: 'cinza' },
-  { id: 'massa_feita', titulo: 'Massa feita', cor: 'laranja' },
-  { id: 'recheado', titulo: 'Recheado', cor: 'roxo' },
-  { id: 'decorado', titulo: 'Decoração Feita', cor: 'azul' },
-  { id: 'toques_finais', titulo: 'Toques Finais', cor: 'verde' },
+  { id: 'fila', titulo: 'Fila', cor: 'cinza', mensagemVazia: 'Nenhum pedido na fila.' },
+  { id: 'massa_feita', titulo: 'Massa feita', cor: 'laranja', mensagemVazia: 'Nenhum pedido com a massa pronta.' },
+  { id: 'recheado', titulo: 'Recheado', cor: 'roxo', mensagemVazia: 'Nenhum pedido recheado.' },
+  { id: 'decorado', titulo: 'Decoração Feita', cor: 'azul', mensagemVazia: 'Nenhum pedido com a decoração finalizada.' },
+  { id: 'toques_finais', titulo: 'Toques Finais', cor: 'verde', mensagemVazia: 'Nenhum pedido nos toques finais.' },
 ];
 
 const ACOES_ETAPA = {
@@ -76,7 +76,7 @@ function criarColuna(etapa, pedidos) {
   } else {
     coluna.append(criarElemento('p', {
       classes: ['painel-producao__vazio'],
-      texto: 'Nenhum produto recheado!',
+      texto: etapa.mensagemVazia,
     }));
   }
   return coluna;

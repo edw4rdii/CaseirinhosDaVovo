@@ -1,5 +1,6 @@
 import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { delegar, ouvir } from '../core/eventos.js';
+import { mascararTelefone } from '../utils/mascaras.js';
 
 const formatadorMoeda = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -30,6 +31,36 @@ function nomeArquivoDaUrl(url) {
   } catch {
     return 'arquivo';
   }
+}
+
+function criarLinhaProduto(item) {
+  const linha = criarElemento('li', { classes: ['painel-lateral__item'] });
+  const informacoes = criarElemento('div', { classes: ['painel-lateral__item-info'] });
+  const quantidade = Number.isSafeInteger(item.quantidade) ? item.quantidade : 0;
+  const precoCentavos = Number.isSafeInteger(item.precoUnitario) ? item.precoUnitario : null;
+  const nome = typeof item.nome === 'string' && item.nome.trim()
+    ? item.nome.trim()
+    : 'Produto sem nome';
+
+  informacoes.append(
+    criarElemento('strong', { classes: ['painel-lateral__item-nome'], texto: `${quantidade}x ${nome}` }),
+    criarElemento('span', {
+      classes: ['painel-lateral__item-preco'],
+      texto: precoCentavos === null
+        ? 'Preço não informado'
+        : `${formatarMoeda(precoCentavos / 100)} cada`,
+    }),
+  );
+  linha.append(
+    informacoes,
+    criarElemento('strong', {
+      classes: ['painel-lateral__item-subtotal'],
+      texto: precoCentavos === null
+        ? '—'
+        : formatarMoeda(precoCentavos * quantidade / 100),
+    }),
+  );
+  return linha;
 }
 
 function obterValorOrcamento(pedido) {
@@ -72,6 +103,7 @@ function obterDetalhes(pedido) {
       descricaoBase,
       adicionais: [],
       descricaoMensagem: `bolo (${encomenda.tamanho}, ${encomenda.sabor})`,
+      itensCatalogo: [],
     };
   }
 
@@ -88,13 +120,14 @@ function obterDetalhes(pedido) {
       entrega: `${pedido.entrega} às ${pedido.horario}`,
       recebimento: 'Não informado',
     },
-    descricaoCliente: itens.map((item) => `${item.quantidade}x ${item.nome}`).join(', ') || pedido.resumo,
+    descricaoCliente: pedido.observacoes.trim(),
     arquivo: null,
     avisoCapacidade: 'Atenção: confira a capacidade da produção antes de aprovar.',
     valorBase,
     descricaoBase,
     adicionais: [],
     descricaoMensagem: `${pedido.tipo.toLocaleLowerCase('pt-BR')} (${pedido.resumo})`,
+    itensCatalogo: itens,
   };
 }
 
@@ -208,10 +241,25 @@ export function ligarPainelLateral({
     selecionar('[data-detalhe-tipo]', painel).textContent = pedido.tipo;
     selecionar('[data-detalhe-recebido]', painel).textContent = detalhesAtivos.recebidoEm;
     selecionar('[data-detalhe-cliente]', painel).textContent = pedido.cliente;
-    selecionar('[data-detalhe-telefone]', painel).textContent = pedido.telefone;
+    selecionar('[data-detalhe-telefone]', painel).textContent = mascararTelefone(pedido.telefone);
+    const ehEncomenda = Boolean(pedido.encomenda);
     selecionarTodos('[data-detalhe-campo]', painel).forEach((campo) => {
       campo.textContent = detalhesAtivos.campos[campo.dataset.detalheCampo] ?? 'Não informado';
     });
+    selecionarTodos('[data-detalhe-encomenda]', painel).forEach((campo) => {
+      campo.hidden = !ehEncomenda;
+    });
+    const secaoProdutos = selecionar('[data-detalhe-produtos]', painel);
+    const listaItens = selecionar('[data-detalhe-itens]', painel);
+    secaoProdutos.hidden = ehEncomenda;
+    listaItens.replaceChildren(...detalhesAtivos.itensCatalogo.map(criarLinhaProduto));
+    const total = Number.isSafeInteger(pedido.total) ? formatarMoeda(pedido.total / 100) : 'Não informado';
+    selecionar('[data-detalhe-total]', painel).textContent = total;
+    const secaoDescricao = selecionar('[data-secao-descricao-cliente]', painel);
+    secaoDescricao.hidden = !ehEncomenda && !detalhesAtivos.descricaoCliente;
+    selecionar('[data-descricao-titulo]', painel).textContent = ehEncomenda
+      ? 'Descrição do cliente'
+      : 'Observações do pedido';
     selecionar('[data-descricao-cliente]', painel).textContent = detalhesAtivos.descricaoCliente;
     selecionar('[data-aviso-capacidade]', painel).textContent = detalhesAtivos.avisoCapacidade;
     selecionar('[data-descricao-base]', painel).textContent = detalhesAtivos.descricaoBase;

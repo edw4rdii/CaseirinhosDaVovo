@@ -32,6 +32,7 @@ function paraPedidoPainel(pedido) {
     quantidade: pedido.encomenda ? pedido.encomenda.tamanho : `${somarItens(pedido.itens)} unidades`,
     entrega: dataEntrega.toLocaleDateString('pt-BR'),
     data: dataEntrega.toLocaleDateString('pt-BR'),
+    diasAteEntrega: dias,
     horario: dataEntrega.toLocaleTimeString('pt-BR', {
       hour: '2-digit',
       minute: '2-digit',
@@ -47,6 +48,7 @@ function paraPedidoPainel(pedido) {
     encomenda: pedido.encomenda,
     itens: pedido.itens ?? [],
     total: pedido.total,
+    observacoes: pedido.observacoes ?? '',
     orcamento: pedido.orcamento,
     criadoEm: pedido.criadoEm,
   };
