@@ -21,6 +21,14 @@ export async function criarEncomenda(dados) {
   const corpo = {
     cliente: { nome: dados.nome, telefone: dados.whatsapp.replace(/\D/g, '') },
     tipo: dados.recebimento,                       // "retirada" | "entrega"
+    ...(dados.recebimento === 'entrega' && {
+      endereco: {
+        rua: dados.rua,
+        numero: dados.numeroEndereco,
+        bairro: dados.bairro,
+        complemento: opcional(dados.complemento),
+      },
+    }),
     dataEntrega: `${dados.data}T${dados.horario}`, // AAAA-MM-DDTHH:MM
     encomenda: {
       tamanho: `${dados.tamanho} kg`,

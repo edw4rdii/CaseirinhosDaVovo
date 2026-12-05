@@ -228,6 +228,40 @@
                 </label>
               </div>
             </div>
+            <div class="encomenda__endereco oculto" data-encomenda="endereco">
+              <div class="encomenda__linha encomenda__linha--endereco">
+                <div class="campo" data-campo="rua">
+                  <label class="campo__rotulo" for="enc-rua">Rua</label>
+                  <div class="campo__controle">
+                    <input class="campo__input" id="enc-rua" name="rua" type="text" autocomplete="address-line1" placeholder="Nome da rua ou avenida" aria-describedby="enc-rua-erro" maxlength="120" />
+                  </div>
+                  <p class="campo__mensagem oculto" id="enc-rua-erro" data-campo-mensagem></p>
+                </div>
+                <div class="campo" data-campo="numeroEndereco">
+                  <label class="campo__rotulo" for="enc-numeroEndereco">Número</label>
+                  <div class="campo__controle">
+                    <input class="campo__input" id="enc-numeroEndereco" name="numeroEndereco" type="text" autocomplete="off" placeholder="Nº" aria-describedby="enc-numeroEndereco-erro" maxlength="10" />
+                  </div>
+                  <p class="campo__mensagem oculto" id="enc-numeroEndereco-erro" data-campo-mensagem></p>
+                </div>
+              </div>
+              <div class="encomenda__linha">
+                <div class="campo" data-campo="bairro">
+                  <label class="campo__rotulo" for="enc-bairro">Bairro</label>
+                  <div class="campo__controle">
+                    <input class="campo__input" id="enc-bairro" name="bairro" type="text" autocomplete="address-level3" placeholder="Seu bairro" aria-describedby="enc-bairro-erro" maxlength="80" />
+                  </div>
+                  <p class="campo__mensagem oculto" id="enc-bairro-erro" data-campo-mensagem></p>
+                </div>
+                <div class="campo" data-campo="complemento">
+                  <label class="campo__rotulo" for="enc-complemento">Complemento (opcional)</label>
+                  <div class="campo__controle">
+                    <input class="campo__input" id="enc-complemento" name="complemento" type="text" autocomplete="address-line2" placeholder="Apto, bloco, referência..." aria-describedby="enc-complemento-erro" maxlength="120" />
+                  </div>
+                  <p class="campo__mensagem oculto" id="enc-complemento-erro" data-campo-mensagem></p>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section class="encomenda__secao" aria-labelledby="enc-etapa-6" data-dados>
@@ -274,6 +308,7 @@
             <div class="resumo-linha"><dt class="resumo-linha__rotulo">Tema</dt><dd class="resumo-linha__valor" data-resumo="tema">—</dd></div>
             <div class="resumo-linha"><dt class="resumo-linha__rotulo">Data e horário</dt><dd class="resumo-linha__valor" data-resumo="dataHorario">—</dd></div>
             <div class="resumo-linha"><dt class="resumo-linha__rotulo">Recebimento</dt><dd class="resumo-linha__valor" data-resumo="recebimento">Retirada na loja</dd></div>
+            <div class="resumo-linha oculto" data-resumo-linha="endereco"><dt class="resumo-linha__rotulo">Endereço</dt><dd class="resumo-linha__valor" data-resumo="endereco">—</dd></div>
           </dl>
           <div class="encomenda__divisor" role="separator"></div>
           <dl class="resumo-lista">

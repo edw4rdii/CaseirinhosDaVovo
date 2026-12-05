@@ -27,6 +27,9 @@ const REGRAS = [
   }],
   ['horario', (d) => validarObrigatorio(d.horario, 'Informe o horário.')
     || (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(d.horario) ? '' : 'Informe um horário válido no formato HH:MM.')],
+  ['rua', (d) => (d.recebimento === 'entrega' ? validarObrigatorio(d.rua, 'Informe a rua.') : '')],
+  ['numeroEndereco', (d) => (d.recebimento === 'entrega' ? validarObrigatorio(d.numeroEndereco, 'Informe o número.') : '')],
+  ['bairro', (d) => (d.recebimento === 'entrega' ? validarObrigatorio(d.bairro, 'Informe o bairro.') : '')],
   ['nome', (d) => validarObrigatorio(d.nome, 'Informe seu nome.')],
   ['whatsapp', (d) => validarTelefone(d.whatsapp, 'Informe um WhatsApp válido, com DDD.')],
   ['foto', (d, ctx) => ctx.erroFoto],
@@ -80,6 +83,7 @@ function ligarFormulario(formulario) {
   });
 
   const dados = ligarDadosDoCliente(formulario, campoDe, entradaDe);
+  ligarEndereco(formulario, campoDe);
 
   ouvir(entradaDe('whatsapp'), 'input', (evento) => {
     evento.target.value = mascararTelefone(evento.target.value);
@@ -145,9 +149,36 @@ function lerValores(formulario) {
     data: texto('data'),
     horario: texto('horario'),
     recebimento: texto('recebimento'),
+    rua: texto('rua'),
+    numeroEndereco: texto('numeroEndereco'),
+    bairro: texto('bairro'),
+    complemento: texto('complemento'),
     nome: texto('nome'),
     whatsapp: texto('whatsapp'),
   };
+}
+
+// "Rua das Flores, 123 - Centro (Apto 2)"
+function montarTextoEndereco({ rua, numeroEndereco, bairro, complemento }) {
+  if (!rua && !numeroEndereco && !bairro) return SEM_VALOR;
+  const ruaNumero = [rua, numeroEndereco].filter(Boolean).join(', ');
+  const texto = [ruaNumero, bairro].filter(Boolean).join(' - ');
+  return complemento ? `${texto} (${complemento})` : texto;
+}
+
+// Mostra os campos de endereço só quando "Entrega" está marcada.
+// Ao voltar para "Retirada", esconde e limpa os erros (os valores digitados ficam guardados).
+function ligarEndereco(formulario, campoDe) {
+  const bloco = selecionar('[data-encomenda="endereco"]', formulario);
+  const linhaResumo = selecionar('[data-resumo-linha="endereco"]', formulario);
+  const aplicar = () => {
+    const entrega = selecionar('[name="recebimento"]:checked', formulario)?.value === 'entrega';
+    bloco.classList.toggle('oculto', !entrega);
+    linhaResumo.classList.toggle('oculto', !entrega);
+    if (!entrega) ['rua', 'numeroEndereco', 'bairro'].forEach((nome) => limparErroCampo(campoDe(nome)));
+  };
+  selecionarTodos('[name="recebimento"]', formulario).forEach((opcao) => ouvir(opcao, 'change', aplicar));
+  aplicar();
 }
 
 function rotuloEscolhido(formulario, nome) {
@@ -174,6 +205,7 @@ function montarResumo(formulario, arquivoFoto) {
     foto: arquivoFoto?.name || SEM_VALOR,
     dataHorario: montarDataHorario(valores),
     recebimento: rotuloEscolhido(formulario, 'recebimento') || SEM_VALOR,
+    endereco: valores.recebimento === 'entrega' ? montarTextoEndereco(valores) : SEM_VALOR,
     nome: valores.nome || SEM_VALOR,
     whatsapp: valores.whatsapp || SEM_VALOR,
     valor: 'A confirmar na aprovação',

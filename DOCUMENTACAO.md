@@ -533,8 +533,13 @@ npm run dev          # sobe em http://localhost:3001
 # teste rápido (usa o banco): GET http://localhost:3001/api/pedidos
 
 # Frontend
-# é estático: abrir frontend/index.html com a extensão Live Server do VS Code
-# (abrir o arquivo direto no navegador quebra os fetch de partials por CORS de file://)
+# é estático (não tem package.json, não tem npm run dev). Em outro terminal:
+cd frontend
+npx serve .          # abre em http://localhost:3000  (ou: python3 -m http.server 5500)
+# NÃO usar a extensão Live Server: ela injeta um <script> dentro dos parciais (cai no
+# primeiro </svg>) e corta o fim do arquivo — somem partes do cabeçalho e dos modais
+# e o JS das páginas quebra antes de chamar a API.
+# (abrir o arquivo direto no navegador também quebra os fetch de partials por CORS de file://)
 # em localhost, a API aponta para http://localhost:3001/api automaticamente.
 # para sobrescrever, definir globalThis.CASEIRINHOS_CONFIG = { apiBase: "..." }
 # antes de carregar os módulos da página.
