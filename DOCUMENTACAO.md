@@ -510,9 +510,9 @@ Backend — arquivo `backend/.env` (NÃO commitar; já deve estar no `.gitignore
 | `DB_NAME` | opcional | Nome do banco, se não estiver na string de conexão |
 | `PORT` | opcional | Porta local (padrão 3001) |
 | `CORS_ORIGINS` | opcional | Origens **extras** permitidas, separadas por vírgula. O front da Vercel e o localhost já são liberados no código |
-| `SEGREDO_JWT` | futura | Quando o login for implementado |
+| `SEGREDO_JWT` | ✅ (login) | Segredo para assinar os tokens de login (`utils/token.js`). Sem ela, login e cadastro respondem erro |
 
-Exemplo de `.env`:
+Modelo pronto em `backend/.env.example` (`cp .env.example .env`). Exemplo de `.env`:
 
 ```
 STRING_CONEXAO=mongodb+srv://usuario:senha@cluster.mongodb.net/caseirinhos
