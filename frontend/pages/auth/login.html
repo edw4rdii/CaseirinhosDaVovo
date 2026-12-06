@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../../assets/css/base/utilities.css" />
     <link rel="stylesheet" href="../../assets/css/base/responsive.css" />
     <link rel="stylesheet" href="../../assets/css/components/botao.css" />
+    <link rel="stylesheet" href="../../assets/css/components/aviso.css" />
     <link rel="stylesheet" href="../../assets/css/components/cabecalho.css" />
     <link rel="stylesheet" href="../../assets/css/components/rodape.css" />
     <link rel="stylesheet" href="../../assets/css/components/campo.css" />
@@ -30,12 +31,12 @@
         </div>
 
         <form class="login__formulario" data-login="formulario" novalidate>
-          <div class="campo" data-campo="usuario">
-            <label class="campo__rotulo" for="login-usuario">E-mail ou usuário</label>
+          <div class="campo" data-campo="email">
+            <label class="campo__rotulo" for="login-email">E-mail</label>
             <div class="campo__controle">
-              <input class="campo__input" id="login-usuario" name="usuario" type="text" autocomplete="username" placeholder="seuemail@exemplo.com" aria-describedby="login-usuario-erro" required />
+              <input class="campo__input" id="login-email" name="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" aria-describedby="login-email-erro" required />
             </div>
-            <p class="campo__mensagem oculto" id="login-usuario-erro" data-campo-mensagem></p>
+            <p class="campo__mensagem oculto" id="login-email-erro" data-campo-mensagem></p>
           </div>
 
           <div class="campo" data-campo="senha" data-campo-senha>
@@ -61,6 +62,8 @@
             </label>
             <a class="link" href="#recuperar-senha">Esqueci minha senha</a>
           </div>
+
+          <p class="aviso aviso--erro oculto" role="alert" data-login-feedback></p>
 
           <button class="botao botao--primario botao--bloco login__botao" type="submit">Entrar</button>
         </form>

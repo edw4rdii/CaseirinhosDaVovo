@@ -35,6 +35,16 @@
   background-color: var(--cor-erro);
 }
 
+.aviso--sucesso {
+  background-color: var(--cor-sucesso-fundo);
+  border-color: var(--cor-sucesso);
+}
+
+.aviso--sucesso::before {
+  content: '\2713';
+  background-color: var(--cor-sucesso);
+}
+
 .aviso--atencao {
   background-color: var(--cor-aviso-fundo);
   border-color: var(--cor-desconto);
