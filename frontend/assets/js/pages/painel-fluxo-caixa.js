@@ -1,5 +1,7 @@
 import { CATEGORIAS_POR_TIPO, ROTULO_CATEGORIA } from '../services/fluxo-caixa-categorias.js';
 import { montarParciais } from '../core/partials.js';
+import { exigirAdmin } from '../core/guarda.js';
+import { ligarSair } from '../components/cabecalho.js';
 import { criarElemento, selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarModalLancamento } from '../components/modal-lancamento.js';
@@ -21,7 +23,9 @@ const ITENS_POR_PAGINA = 7;
 const FORMATADOR_DATA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 
 export async function iniciarPainelFluxoCaixa() {
+  if (!(await exigirAdmin())) return;
   await montarParciais();
+  ligarSair('pages/auth/login.html');
   carregarIndicadorPedidosPendentes();
 
   const elementos = obterElementos();

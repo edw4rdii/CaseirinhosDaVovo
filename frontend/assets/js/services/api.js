@@ -1,5 +1,5 @@
 import { CONFIG } from '../core/config.js';
-import { obterSessao } from '../core/acesso.js';
+import { obterSessao, encerrarSessao, irParaLogin, ehAreaAdministrativa } from '../core/acesso.js';
 
 export class ErroApi extends Error {
   constructor(mensagem, { status = 0, rede = false } = {}) {
@@ -25,6 +25,11 @@ export async function requisitar(caminho, { metodo = 'GET', corpo, cabecalhos = 
   }
 
   const dados = await resposta.json().catch(() => null);
+  // Token recusado (expirado ou inválido): encerra a sessão. No painel, volta para o login.
+  if (resposta.status === 401 && token && !caminho.startsWith('/auth/')) {
+    encerrarSessao();
+    if (ehAreaAdministrativa()) irParaLogin();
+  }
   if (!resposta.ok) {
     const mensagem = typeof dados?.erro?.mensagem === 'string'
       ? dados.erro.mensagem

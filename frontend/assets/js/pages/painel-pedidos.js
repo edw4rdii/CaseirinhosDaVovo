@@ -1,4 +1,6 @@
 import { montarParciais } from '../core/partials.js';
+import { exigirAdmin } from '../core/guarda.js';
+import { ligarSair } from '../components/cabecalho.js';
 import { selecionar, criarElemento, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { ligarAbas } from '../components/abas.js';
@@ -51,7 +53,9 @@ const ESTADO_VAZIO_FILTRO = {
 };
 
 export async function iniciarPainelPedidos() {
+  if (!(await exigirAdmin())) return;
   await montarParciais();
+  ligarSair('pages/auth/login.html');
   ouvir(document, 'click', (evento) => {
     const botao = evento.target.closest('[data-notificacao-fechar]');
     if (botao) botao.closest('[data-notificacao]')?.classList.add('oculto');

@@ -1,5 +1,7 @@
 import { obterEntregas } from '../services/pedidos-calendario-service.js';
 import { montarParciais } from '../core/partials.js';
+import { exigirAdmin } from '../core/guarda.js';
+import { ligarSair } from '../components/cabecalho.js';
 import { criarElemento, selecionar } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
 import { carregarIndicadorPedidosPendentes } from '../components/indicador-pedidos-pendentes.js';
@@ -9,7 +11,9 @@ const FORMATADOR_DATA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' });
 const DATA_ATUAL = (new Date()).toISOString().slice(0, 10);
 
 export async function iniciarPainelCalendario() {
+  if (!(await exigirAdmin())) return;
   await montarParciais();
+  ligarSair('pages/auth/login.html');
   carregarIndicadorPedidosPendentes();
 
   const tituloMes = selecionar('[data-mes-titulo]');

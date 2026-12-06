@@ -1,5 +1,6 @@
 import { selecionar, criarElemento } from '../core/dom.js';
-import { obterSessao } from '../core/acesso.js';
+import { obterSessao, caminhoDaRaiz } from '../core/acesso.js';
+import { sair } from '../services/auth-service.js';
 import { CHAVE_CARRINHO, obterQuantidadeCarrinho } from '../services/carrinho-service.js';
 
 export function identificarUsuarioNoCabecalho() {
@@ -8,12 +9,31 @@ export function identificarUsuarioNoCabecalho() {
   const atalho = selecionar('[data-cabecalho="usuario"]');
   if (!sessao || !atalho) return;
 
-  const primeiroNome = sessao.usuario.nome.trim().split(/\s+/)[0];
+  const { nome, perfil } = sessao.usuario;
+  const ehAdmin = perfil === 'admin';
   selecionar('.atalho__rotulo', atalho).replaceChildren(
-    criarElemento('small', { texto: 'Bem-vindo(a)' }),
-    criarElemento('span', { classes: ['atalho__destaque'], texto: primeiroNome }),
+    criarElemento('small', { texto: ehAdmin ? 'Administrador' : 'Bem-vindo(a)' }),
+    criarElemento('span', { classes: ['atalho__destaque'], texto: nome.trim().split(/\s+/)[0] }),
   );
-  atalho.setAttribute('href', '#');
+  // O administrador tem o atalho para o Painel da Loja; o cliente não tem página de conta (ainda).
+  atalho.setAttribute('href', ehAdmin ? caminhoDaRaiz('pages/painel/pedidos.html') : '#');
+
+  const atalhoSair = selecionar('[data-sair]');
+  if (atalhoSair) atalhoSair.hidden = false;
+  ligarSair();
+}
+
+// Qualquer elemento com data-sair encerra a sessão e leva para "destino" (relativo à raiz do site).
+export function ligarSair(destino = 'index.html') {
+  if (document.documentElement.dataset.sairLigado) return;
+  document.documentElement.dataset.sairLigado = 'true';
+  document.addEventListener('click', (evento) => {
+    const gatilho = evento.target.closest('[data-sair]');
+    if (!gatilho) return;
+    evento.preventDefault();
+    sair();
+    window.location.assign(caminhoDaRaiz(destino));
+  });
 }
 
 export function ligarContadorCarrinho() {

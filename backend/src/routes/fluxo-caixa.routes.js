@@ -8,8 +8,13 @@ import {
 } from "../controllers/fluxo-caixa.controller.js";
 import { validarLancamento } from "../validators/fluxo-caixa.validator.js";
 import { validarId } from "../middlewares/validacao.middleware.js";
+import autenticar from "../middlewares/autenticacao.middleware.js";
+import { somenteAdmin } from "../middlewares/autorizacao.middleware.js";
 
 const router = Router();
+
+// Todo o fluxo de caixa é só do administrador.
+router.use(autenticar, somenteAdmin);
 
 // O prefixo "/api/fluxo-caixa" já vem do routes/index.js — aqui só o resto do caminho.
 // Os validators rodam antes do controller: se o body for inválido, já responde 400.

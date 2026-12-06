@@ -1,5 +1,5 @@
 import { requisitar } from './api.js';
-import { salvarSessao } from '../core/acesso.js';
+import { salvarSessao, encerrarSessao } from '../core/acesso.js';
 
 const CABECALHOS_JSON = { 'Content-Type': 'application/json' };
 
@@ -21,4 +21,9 @@ export async function entrar({ email, senha, lembrar = false }) {
   });
   salvarSessao({ token, usuario }, { lembrar });
   return usuario;
+}
+
+// Logout: o token é stateless (JWT), então basta apagar a sessão do navegador.
+export function sair() {
+  encerrarSessao();
 }

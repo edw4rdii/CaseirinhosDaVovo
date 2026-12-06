@@ -79,7 +79,12 @@
 .cabecalho__atalhos {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 24px;
+}
+
+.atalho[hidden] {
+  display: none;
 }
 
 .atalho {

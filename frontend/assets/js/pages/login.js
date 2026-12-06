@@ -1,7 +1,7 @@
 import { montarParciais } from '../core/partials.js';
 import { selecionar, selecionarTodos } from '../core/dom.js';
 import { ouvir } from '../core/eventos.js';
-import { destinoPorPerfil } from '../core/acesso.js';
+import { destinoAposLogin } from '../core/acesso.js';
 import { ligarCampoSenha } from '../components/campo-senha.js';
 import { definirErroCampo, limparErroCampo } from '../components/campo.js';
 import { entrar } from '../services/auth-service.js';
@@ -90,7 +90,8 @@ function ligarFormulario(formulario) {
         lembrar: dados.get('lembrar') === 'on',
       });
       botao.textContent = 'Redirecionando...';
-      window.location.assign(destinoPorPerfil(usuario.perfil));
+      const retorno = new URLSearchParams(window.location.search).get('retorno');
+      window.location.assign(destinoAposLogin(usuario.perfil, retorno));
     } catch (erro) {
       alternarEnvio(false);
       mostrarErro(erro.message || 'Não foi possível entrar. Tente novamente.');
