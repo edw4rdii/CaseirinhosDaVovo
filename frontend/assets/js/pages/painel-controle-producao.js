@@ -1,6 +1,6 @@
 import { criarElemento } from '../core/dom.js';
 import { delegar } from '../core/eventos.js';
-import { atualizarEtapa, obterPedidos } from '../services/pedidos-painel-api-service.js';
+import { atualizarEtapa } from '../services/pedidos-painel-api-service.js';
 
 const ETAPAS = [
   { id: 'fila', titulo: 'Fila', cor: 'cinza', mensagemVazia: 'Nenhum pedido na fila.' },
@@ -19,29 +19,22 @@ const ACOES_ETAPA = {
 };
 
 export function ligarPainelControleProducao(quadro, { aoAtualizar = () => {}, aoFalhar = () => {} } = {}) {
-  if (!quadro) return { atualizar: () => {} };
+  if (!quadro) return { renderizar: () => {} };
 
-  const atualizar = async () => {
-    try {
-      const pedidos = (await obterPedidos()).filter((pedido) => pedido.status === 'producao');
-      renderizarQuadro(quadro, pedidos);
-    } catch (erro) {
-      aoFalhar(erro instanceof Error ? erro : new Error('Não foi possível carregar o quadro de produção.'));
-    }
+  const renderizar = (pedidos) => {
+    renderizarQuadro(quadro, pedidos.filter((pedido) => pedido.status === 'producao'));
   };
 
   delegar(quadro, 'click', '[data-producao-mover]', async (_evento, botao) => {
     try {
       await atualizarEtapa(botao.dataset.pedidoId, botao.dataset.producaoMover);
-      await atualizar();
-      aoAtualizar();
+      await aoAtualizar();
     } catch (erro) {
       aoFalhar(erro instanceof Error ? erro : new Error('Não foi possível atualizar a etapa do pedido.'));
     }
   });
 
-  atualizar();
-  return { atualizar };
+  return { renderizar };
 }
 
 function renderizarQuadro(quadro, pedidos) {

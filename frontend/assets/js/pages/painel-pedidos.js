@@ -91,6 +91,7 @@ export async function iniciarPainelPedidos() {
       atualizarContadores(pedidos);
       atualizarVisualizacao(statusAtual, pedidos);
       atualizarLista();
+      producao.renderizar(pedidos);
     } catch (erro) {
       mostrarFeedback(erro.message, true);
     }
@@ -110,7 +111,6 @@ export async function iniciarPainelPedidos() {
         await atualizarPedidos();
         selecionarAba('producao');
         mostrarFeedback(`O pedido #${numero} foi movido para produção.`);
-        producao.atualizar();
       } catch (erro) {
         mostrarFeedback(erro.message, true);
       }
@@ -160,6 +160,7 @@ export async function iniciarPainelPedidos() {
   atualizarContadores(pedidos);
   atualizarVisualizacao(statusAtual, pedidos);
   atualizarLista();
+  producao.renderizar(pedidos);
 }
 
 function atualizarVisualizacao(status, pedidos) {
