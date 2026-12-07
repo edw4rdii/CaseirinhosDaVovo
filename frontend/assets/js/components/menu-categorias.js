@@ -1,4 +1,4 @@
-import { PRODUTOS_HOME } from '../../../data/mocks/home.js';
+import { listarVitrines } from '../services/produto-service.js';
 import { criarElemento } from '../core/dom.js';
 
 const ROTULOS_MENU = {
@@ -7,9 +7,17 @@ const ROTULOS_MENU = {
   brownies: 'Brownies',
 };
 
-export function ligarMenuCategorias() {
+export async function ligarMenuCategorias() {
   const menu = document.querySelector('.menu-categorias');
   if (!menu || menu.dataset.menuLigado) return;
+  menu.dataset.menuLigado = 'true';
+
+  let PRODUTOS_HOME = [];
+  try {
+    PRODUTOS_HOME = await listarVitrines();
+  } catch {
+    // sem catálogo o menu abre vazio ("Nenhum produto encontrado")
+  }
 
   const painel = menu.querySelector('.menu-categorias__painel');
   const lateral = menu.querySelector('.menu-categorias__lateral');

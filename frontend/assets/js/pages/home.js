@@ -1,4 +1,4 @@
-import { BANNER_PRINCIPAL, CAMPANHAS, UNIDADE_EXIBICAO } from '../../../data/mocks/home.js';
+import { BANNER_PRINCIPAL, CAMPANHAS, UNIDADE_EXIBICAO } from '../core/vitrine-config.js';
 import { listarVitrines } from '../services/produto-service.js';
 import { criarElemento } from '../core/dom.js';
 import { montarParciais } from '../core/partials.js';
@@ -13,10 +13,13 @@ export async function iniciarHome() {
   await montarParciais();
   ligarMenuCategorias();
   identificarUsuarioNoCabecalho();
-  const vitrines = await listarVitrines();
   preencherVitrinePrincipal([BANNER_PRINCIPAL, ...CAMPANHAS]);
   preencherCampanhas(CAMPANHAS);
-  preencherVitrines(vitrines);
+  try {
+    preencherVitrines(await listarVitrines());
+  } catch {
+    mostrarErroVitrines();
+  }
   ligarCompraDeProdutos();
 }
 
@@ -74,6 +77,15 @@ function preencherVitrines(vitrines) {
   area.querySelectorAll('.seletor-quantidade').forEach((s) => ligarSeletorQuantidade(s));
 }
 
+function mostrarErroVitrines() {
+  const area = document.querySelector('[data-home="vitrines"]');
+  if (!area) return;
+  area.replaceChildren(criarElemento('p', {
+    atributos: { role: 'alert' },
+    texto: 'Não foi possível carregar os produtos agora. Atualize a página para tentar de novo.',
+  }));
+}
+
 function ligarCompraDeProdutos() {
   const area = document.querySelector('[data-home="vitrines"]');
   if (!area) return;
@@ -95,8 +107,8 @@ function ligarCompraDeProdutos() {
 }
 
 function criarVitrine(vitrine) {
-  const unidade = UNIDADE_EXIBICAO[vitrine.titulo] || '';
-  const id = slug(vitrine.titulo);
+  const unidade = UNIDADE_EXIBICAO[vitrine.slug] || '';
+  const id = vitrine.slug;
   const secao = criarElemento('section', { classes: ['home__vitrine'], atributos: { 'aria-labelledby': id } });
   secao.append(criarElemento('h2', { classes: ['titulo-secao', 'home__vitrine-titulo'], atributos: { id }, texto: vitrine.titulo }));
 
@@ -104,7 +116,7 @@ function criarVitrine(vitrine) {
   const trilho = criarElemento('div', { classes: ['carrossel__trilho'] });
   trilho.append(...vitrine.produtos.map((p) => {
     const item = criarElemento('div', { classes: ['carrossel__item'] });
-    item.append(criarCardProduto(p, { unidade, categoria: vitrine.titulo }));
+    item.append(criarCardProduto(p, { unidade }));
     return item;
   }));
   carrossel.append(
@@ -114,10 +126,6 @@ function criarVitrine(vitrine) {
   );
   secao.append(carrossel);
   return secao;
-}
-
-function slug(texto) {
-  return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
 }
 
 iniciarHome();

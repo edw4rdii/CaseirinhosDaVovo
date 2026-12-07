@@ -1,7 +1,7 @@
 {
   "name": "caseirinhosdavovo",
   "version": "1.0.0",
-  "description": "",
+  "description": "API da Caseirinhos da Vovó: pedidos, produção, fluxo de caixa e autenticação",
   "main": "src/app.js",
   "type": "module",
   "license": "AGPL-version-3.0",
@@ -25,6 +25,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "db:popular": "node database/seeds/popular-banco.js",
     "test": ""
   },
   "dependencies": {

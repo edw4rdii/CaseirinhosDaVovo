@@ -1,12 +1,12 @@
 import { criarElemento } from '../core/dom.js';
 import { formatarMoeda, formatarParcela } from '../utils/formatadores.js';
-import { obterIdProduto } from '../services/carrinho-service.js';
+import { resolverImagem } from '../services/produto-service.js';
 
-export function criarCardProduto(produto, { unidade = '', categoria = '' } = {}) {
+export function criarCardProduto(produto, { unidade = '' } = {}) {
   const card = criarElemento('article', { classes: ['card-produto'] });
 
   const imagem = criarElemento('div', { classes: ['card-produto__imagem'] });
-  imagem.append(criarElemento('img', { atributos: { src: produto.imagem, alt: '', loading: 'lazy' } }));
+  imagem.append(criarElemento('img', { atributos: { src: resolverImagem(produto.imagem, document.body.dataset.raiz ?? ''), alt: '', loading: 'lazy' } }));
   if (produto.desconto) {
     imagem.append(criarElemento('span', { classes: ['card-produto__selo'], texto: `${produto.desconto}% OFF` }));
   }
@@ -30,7 +30,7 @@ export function criarCardProduto(produto, { unidade = '', categoria = '' } = {})
     atributos: {
       type: 'button',
       'data-produto-comprar': '',
-      'data-produto-id': obterIdProduto(produto, categoria),
+      'data-produto-id': produto.id,
     },
     texto: 'Comprar',
   }));

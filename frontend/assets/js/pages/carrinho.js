@@ -7,11 +7,14 @@ import { ligarMenuCategorias } from '../components/menu-categorias.js';
 import { ligarSeletorHorario } from '../components/seletor-horario.js';
 import { definirErroCampo, limparErroCampo } from '../components/campo.js';
 import {
-  definirQuantidadeCarrinho,
+  CHAVE_CARRINHO,
+  alterarQuantidadeCarrinho,
   esvaziarCarrinho,
+  obterQuantidadeCarrinho,
   obterResumoCarrinho,
   removerDoCarrinho,
 } from '../services/carrinho-service.js';
+import { resolverImagem } from '../services/produto-service.js';
 import { ErroApi } from '../services/api.js';
 import { CHAVE_ULTIMO_PEDIDO, criarPedidoCarrinho } from '../services/pedido-service.js';
 import { formatarMoeda } from '../utils/formatadores.js';
@@ -42,8 +45,24 @@ export async function iniciarCarrinho() {
   const botaoLimpar = selecionar('[data-carrinho-limpar]');
   ligarFinalizacao();
 
-  const renderizar = () => {
-    const resumo = obterResumoCarrinho();
+  let renderizacao = 0;
+  const renderizar = async () => {
+    const atual = ++renderizacao;
+    let resumo;
+    try {
+      resumo = await obterResumoCarrinho();
+    } catch {
+      if (atual !== renderizacao) return;
+      vazio.hidden = true;
+      comItens.hidden = false;
+      botaoLimpar.hidden = true;
+      lista.replaceChildren(criarElemento('p', {
+        atributos: { role: 'alert' },
+        texto: 'Não foi possível carregar o carrinho agora. Atualize a página para tentar de novo.',
+      }));
+      return;
+    }
+    if (atual !== renderizacao) return; // chegou uma atualização mais nova
     const possuiItens = resumo.itens.length > 0;
     vazio.hidden = possuiItens;
     comItens.hidden = !possuiItens;
@@ -64,15 +83,13 @@ export async function iniciarCarrinho() {
       return;
     }
 
-    const item = obterResumoCarrinho().itens.find((produto) => produto.id === produtoId);
-    if (!item) return;
-    definirQuantidadeCarrinho(produtoId, item.quantidade + (acao === 'aumentar' ? 1 : -1));
+    alterarQuantidadeCarrinho(produtoId, acao === 'aumentar' ? 1 : -1);
   });
 
   botaoLimpar.addEventListener('click', esvaziarCarrinho);
   window.addEventListener('carrinho:alterado', renderizar);
   window.addEventListener('storage', (evento) => {
-    if (evento.key === 'caseirinhos:carrinho:v1' || evento.key === null) renderizar();
+    if (evento.key === CHAVE_CARRINHO || evento.key === null) renderizar();
   });
   renderizar();
 }
@@ -193,9 +210,9 @@ function ligarFinalizacao() {
     return validarCampo('telefone');
   }
 
-  ouvir(botaoFinalizar, 'click', () => {
-    const resumo = obterResumoCarrinho();
-    if (!resumo.itens.length) return;
+  ouvir(botaoFinalizar, 'click', async () => {
+    const resumo = await obterResumoCarrinho().catch(() => null);
+    if (!resumo?.itens.length) return;
 
     limparFeedback();
     entradaData.min = paraInputData();
@@ -292,12 +309,6 @@ function ligarFinalizacao() {
       return;
     }
 
-    const resumo = obterResumoCarrinho();
-    if (!resumo.itens.length) {
-      modal.close();
-      return;
-    }
-
     try {
       const chaveTeste = `${CHAVE_ULTIMO_PEDIDO}:teste`;
       window.sessionStorage.setItem(chaveTeste, 'ok');
@@ -308,6 +319,20 @@ function ligarFinalizacao() {
     }
 
     definirEnvioEmAndamento(true);
+    let resumo;
+    try {
+      resumo = await obterResumoCarrinho();
+    } catch {
+      definirEnvioEmAndamento(false);
+      exibirFeedback('Não foi possível carregar o carrinho. Tente novamente.');
+      return;
+    }
+    if (!resumo.itens.length) {
+      definirEnvioEmAndamento(false);
+      modal.close();
+      return;
+    }
+
     try {
       const pedido = await criarPedidoCarrinho({
         nome: entradaNome.value.trim(),
@@ -342,7 +367,7 @@ function ligarFinalizacao() {
       }
 
       esvaziarCarrinho();
-      if (obterResumoCarrinho().itens.length) {
+      if (obterQuantidadeCarrinho() > 0) {
         definirEnvioEmAndamento(false);
         botaoConfirmar.disabled = true;
         exibirFeedback(`O pedido nº ${pedido.numero} foi registrado, mas o carrinho não pôde ser limpo. Não envie novamente.`);
@@ -385,7 +410,7 @@ function criarLinhaProduto(item) {
   const imagem = criarElemento('img', {
     classes: ['carrinho__imagem'],
     atributos: {
-      src: `../../${item.produto.imagem}`,
+      src: resolverImagem(item.produto.imagem, '../../'),
       alt: item.produto.nome,
       loading: 'lazy',
     },
